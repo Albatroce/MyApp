@@ -8,7 +8,9 @@ const mockNavigation = {
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   replace: jest.fn(),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 const mockGetDueCards = jest.fn();
 const mockGetNewCards = jest.fn();
@@ -105,7 +107,7 @@ describe('SessionScreen', () => {
   it('should render empty state when no cards loaded yet', () => {
     // Initially cards is empty array
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     // Component shows empty state while waiting for cards
@@ -113,7 +115,7 @@ describe('SessionScreen', () => {
   });
 
   it('should load due and new cards on mount', async () => {
-    render(<SessionScreen navigation={mockNavigation} />);
+    render(<SessionScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetDueCards).toHaveBeenCalled();
@@ -123,7 +125,7 @@ describe('SessionScreen', () => {
 
   it('should display first card after loading', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -133,7 +135,7 @@ describe('SessionScreen', () => {
 
   it('should show reveal answer button', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -143,7 +145,7 @@ describe('SessionScreen', () => {
 
   it('should reveal answer when button is pressed', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -160,7 +162,7 @@ describe('SessionScreen', () => {
 
   it('should show rating buttons after revealing answer', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -179,7 +181,7 @@ describe('SessionScreen', () => {
 
   it('should handle "again" rating', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -215,7 +217,7 @@ describe('SessionScreen', () => {
 
   it('should handle "hard" rating', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -245,7 +247,7 @@ describe('SessionScreen', () => {
 
   it('should handle "good" rating', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -275,7 +277,7 @@ describe('SessionScreen', () => {
 
   it('should handle "easy" rating', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -305,7 +307,7 @@ describe('SessionScreen', () => {
 
   it('should display progress indicator', async () => {
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -318,7 +320,7 @@ describe('SessionScreen', () => {
     mockGetNewCards.mockResolvedValueOnce([]);
 
     const { getByText } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -331,7 +333,7 @@ describe('SessionScreen', () => {
     mockGetNewCards.mockResolvedValueOnce([]);
 
     const { getByTestId } = render(
-      <SessionScreen navigation={mockNavigation} />
+      <SessionScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

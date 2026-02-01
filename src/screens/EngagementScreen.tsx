@@ -12,10 +12,7 @@ import learningService from '../services/learningService';
 import { EngagementStats } from '../types/Learning';
 import { getStreakLevel } from '../utils/streakLevels';
 import { uiLogger } from '../utils/logger';
-
-interface EngagementScreenProps {
-  navigation: any;
-}
+import { EngagementScreenProps } from '../navigation/types';
 
 export const EngagementScreen: React.FC<EngagementScreenProps> = ({ navigation }) => {
   const [stats, setStats] = useState<EngagementStats | null>(null);

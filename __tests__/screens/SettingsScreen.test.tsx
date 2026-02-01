@@ -8,7 +8,9 @@ const mockNavigation = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 const mockGetSettings = jest.fn();
 const mockSaveSettings = jest.fn();
@@ -68,14 +70,14 @@ describe('SettingsScreen', () => {
     mockGetSettings.mockImplementation(() => new Promise(() => {}));
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     expect(getByText('Chargement...')).toBeTruthy();
   });
 
   it('should load settings on mount', async () => {
-    render(<SettingsScreen navigation={mockNavigation} />);
+    render(<SettingsScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalled();
@@ -84,7 +86,7 @@ describe('SettingsScreen', () => {
 
   it('should display settings form after loading', async () => {
     const { getByText, getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -96,7 +98,7 @@ describe('SettingsScreen', () => {
 
   it('should display current settings values', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -109,7 +111,7 @@ describe('SettingsScreen', () => {
 
   it('should update max reviews value', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -123,7 +125,7 @@ describe('SettingsScreen', () => {
 
   it('should update max new cards value', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -137,7 +139,7 @@ describe('SettingsScreen', () => {
 
   it('should show save button', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -147,7 +149,7 @@ describe('SettingsScreen', () => {
 
   it('should save settings when save button is pressed', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -165,7 +167,7 @@ describe('SettingsScreen', () => {
 
   it('should show success alert after saving', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -183,7 +185,7 @@ describe('SettingsScreen', () => {
 
   it('should navigate back after successful save', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -201,7 +203,7 @@ describe('SettingsScreen', () => {
 
   it('should show error when max reviews is invalid', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -224,7 +226,7 @@ describe('SettingsScreen', () => {
 
   it('should show error when max reviews is not a number', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -247,7 +249,7 @@ describe('SettingsScreen', () => {
 
   it('should show error when max new is invalid', async () => {
     const { getByTestId } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -270,7 +272,7 @@ describe('SettingsScreen', () => {
 
   it('should display daily reviews section', async () => {
     const { getByTestId, getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -281,7 +283,7 @@ describe('SettingsScreen', () => {
 
   it('should display new cards section', async () => {
     const { getByTestId, getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -292,7 +294,7 @@ describe('SettingsScreen', () => {
 
   it('should display recto/verso toggle', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -302,7 +304,7 @@ describe('SettingsScreen', () => {
 
   it('should display session mode options', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -314,7 +316,7 @@ describe('SettingsScreen', () => {
 
   it('should display weekly goal section', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -324,7 +326,7 @@ describe('SettingsScreen', () => {
 
   it('should display active days section', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -334,7 +336,7 @@ describe('SettingsScreen', () => {
 
   it('should display theme section', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -347,7 +349,7 @@ describe('SettingsScreen', () => {
 
   it('should display export data section', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -358,7 +360,7 @@ describe('SettingsScreen', () => {
 
   it('should handle export data', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -376,7 +378,7 @@ describe('SettingsScreen', () => {
 
   it('should toggle recto/verso mode', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -389,7 +391,7 @@ describe('SettingsScreen', () => {
 
   it('should change session mode to timeboxed', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -411,7 +413,7 @@ describe('SettingsScreen', () => {
     mockGetSettings.mockResolvedValue({ ...mockSettings, defaultSessionMode: 'timeboxed' });
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -431,7 +433,7 @@ describe('SettingsScreen', () => {
 
   it('should toggle active day', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -452,7 +454,7 @@ describe('SettingsScreen', () => {
 
   it('should remove active day when toggled again', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -473,7 +475,7 @@ describe('SettingsScreen', () => {
 
   it('should change theme to dark', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -493,7 +495,7 @@ describe('SettingsScreen', () => {
 
   it('should change theme to auto', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -513,7 +515,7 @@ describe('SettingsScreen', () => {
 
   it('should change weekly goal type to time', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -527,7 +529,7 @@ describe('SettingsScreen', () => {
 
   it('should show error when weekly goal is invalid', async () => {
     const { getByTestId, getByPlaceholderText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -552,7 +554,7 @@ describe('SettingsScreen', () => {
 
   it('should display notifications section', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -565,7 +567,7 @@ describe('SettingsScreen', () => {
 
   it('should display notification threshold input when enabled', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -575,7 +577,7 @@ describe('SettingsScreen', () => {
 
   it('should display inactivity interval input when enabled', async () => {
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -585,7 +587,7 @@ describe('SettingsScreen', () => {
 
   it('should display weekly summary day picker when enabled', async () => {
     const { getByText, getAllByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -599,7 +601,7 @@ describe('SettingsScreen', () => {
     mockGetSettings.mockResolvedValue({ ...mockSettings, activeDays: [] });
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -614,7 +616,7 @@ describe('SettingsScreen', () => {
     mockGetCardsByDeckId.mockResolvedValue(mockCards);
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -640,7 +642,7 @@ describe('SettingsScreen', () => {
     mockGetAllDecks.mockRejectedValueOnce(new Error('Export failed'));
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -669,7 +671,7 @@ describe('SettingsScreen', () => {
     });
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -696,7 +698,7 @@ describe('SettingsScreen', () => {
     });
 
     const { getByText } = render(
-      <SettingsScreen navigation={mockNavigation} />
+      <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

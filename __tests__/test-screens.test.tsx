@@ -3,21 +3,23 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { CreateTestScreen } from '../src/screens/CreateTestScreen';
 import { QuestionnaireScreen } from '../src/screens/QuestionnaireScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
 // Mock route for CreateTestScreen
 const mockCreateTestRoute = {
   params: {
     deckId: 'deck-1',
   },
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 // Mock testService
 jest.mock('../src/services/testService', () => ({
@@ -172,7 +174,7 @@ describe('QuestionnaireScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
     expect(instance!).toBeDefined();
@@ -183,7 +185,7 @@ describe('QuestionnaireScreen', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -198,7 +200,7 @@ describe('QuestionnaireScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -213,7 +215,7 @@ describe('QuestionnaireScreen', () => {
   it('should call goBack when back button is pressed', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -228,7 +230,7 @@ describe('QuestionnaireScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -264,7 +266,7 @@ describe('Test Screen Interaction', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <QuestionnaireScreen navigation={mockNavigation} />
+        <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 

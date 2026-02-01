@@ -13,11 +13,7 @@ import {
 import learningService from '../services/learningService';
 import { Card, Section, Deck } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
-
-interface DeckDetailScreenProps {
-  navigation: any;
-  route: { params: { deckId: string } };
-}
+import { DeckDetailScreenProps } from '../navigation/types';
 
 export const DeckDetailScreen: React.FC<DeckDetailScreenProps> = ({ navigation, route }) => {
   const { deckId } = route.params;

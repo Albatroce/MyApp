@@ -8,11 +8,11 @@ const mockNavigation = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
 
 const mockRoute = {
   params: { cardId: 'card-123' },
-};
+} as any;
 
 const mockGetCardById = jest.fn();
 const mockUpdateCard = jest.fn();

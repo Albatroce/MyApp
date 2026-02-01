@@ -5,18 +5,19 @@ import { CreateCardScreen } from '../src/screens/CreateCardScreen';
 import { EditCardScreen } from '../src/screens/EditCardScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
 // Mock routes
-const mockCreateCardRoute = { params: { deckId: 'deck-1' } };
-const mockEditCardRoute = { params: { cardId: 'card-1', deckId: 'deck-1' } };
+const mockRoute = { params: {} } as any;
+const mockCreateCardRoute = { params: { deckId: 'deck-1' } } as any;
+const mockEditCardRoute = { params: { cardId: 'card-1', deckId: 'deck-1' } } as any;
 
 // Mock learningService
 jest.mock('../src/services/learningService', () => ({
@@ -132,7 +133,7 @@ describe('CreateDeckScreen Extended Tests', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -144,7 +145,7 @@ describe('CreateDeckScreen Extended Tests', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -155,7 +156,7 @@ describe('CreateDeckScreen Extended Tests', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -165,7 +166,7 @@ describe('CreateDeckScreen Extended Tests', () => {
   it('should have cancel button', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -341,7 +342,7 @@ describe('HomeScreen Extended Tests', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -353,7 +354,7 @@ describe('HomeScreen Extended Tests', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -369,7 +370,7 @@ describe('HomeScreen Extended Tests', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -385,7 +386,7 @@ describe('HomeScreen Extended Tests', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -400,7 +401,7 @@ describe('HomeScreen Extended Tests', () => {
   it('should navigate to CreateDeck', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -411,7 +412,7 @@ describe('HomeScreen Extended Tests', () => {
   it('should navigate to DeckDetail', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -422,7 +423,7 @@ describe('HomeScreen Extended Tests', () => {
   it('should navigate to Settings', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -433,7 +434,7 @@ describe('HomeScreen Extended Tests', () => {
   it('should navigate to Engagement', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -454,7 +455,7 @@ describe('Form Screen Error Handling', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 

@@ -8,7 +8,9 @@ const mockNavigation = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 const mockGetAllTests = jest.fn();
 const mockCreateExecution = jest.fn();
@@ -85,7 +87,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should render the test list', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -94,7 +96,7 @@ describe('QuestionnaireScreen', () => {
   });
 
   it('should load tests on mount', async () => {
-    render(<QuestionnaireScreen navigation={mockNavigation} />);
+    render(<QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetAllTests).toHaveBeenCalled();
@@ -103,7 +105,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should display available tests', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -115,7 +117,7 @@ describe('QuestionnaireScreen', () => {
     mockGetAllTests.mockResolvedValueOnce([]);
 
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -125,7 +127,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should start test when selected', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -145,7 +147,7 @@ describe('QuestionnaireScreen', () => {
     mockGetAllTests.mockResolvedValueOnce([mockEmptyTest]);
 
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -161,7 +163,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should display first question after starting test', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -179,7 +181,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should display text input for text questions', async () => {
     const { getByText, getByPlaceholderText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -197,7 +199,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should show error when trying to proceed without answer', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -221,7 +223,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should proceed to next question after answering', async () => {
     const { getByText, getByPlaceholderText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -250,7 +252,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should display yes/no buttons for yes-no questions', async () => {
     const { getByText, getByPlaceholderText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -281,7 +283,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should handle yes-no answer selection', async () => {
     const { getByText, getByPlaceholderText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -320,7 +322,7 @@ describe('QuestionnaireScreen', () => {
     }]);
 
     const { getByText, getByPlaceholderText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -355,7 +357,7 @@ describe('QuestionnaireScreen', () => {
     mockCreateExecution.mockRejectedValueOnce(new Error('Creation failed'));
 
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -371,7 +373,7 @@ describe('QuestionnaireScreen', () => {
 
   it('should show progress indicator', async () => {
     const { getByText } = render(
-      <QuestionnaireScreen navigation={mockNavigation} />
+      <QuestionnaireScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

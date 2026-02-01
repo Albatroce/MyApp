@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { RootStackParamList } from './types';
 
 // Import screens
 import { HomeScreen } from '../screens/HomeScreen';
@@ -15,21 +16,8 @@ import { ImportCSVScreen } from '../screens/ImportCSVScreen';
 import { EngagementScreen } from '../screens/EngagementScreen';
 import { SessionSummaryScreen } from '../screens/SessionSummaryScreen';
 
-export type RootStackParamList = {
-  Home: undefined;
-  CreateDeck: undefined;
-  DeckDetail: { deckId: string };
-  CreateCard: { deckId: string };
-  EditCard: { cardId: string; deckId: string };
-  CardDetail: { cardId: string };
-  Session: { mode?: 'complete' | 'timeboxed'; maxCards?: number };
-  SessionSummary: {
-    stats: { again: number; hard: number; good: number; easy: number; totalCards: number };
-  };
-  Settings: undefined;
-  ImportCSV: { deckId: string };
-  Engagement: undefined;
-};
+// Re-export for backwards compatibility
+export type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

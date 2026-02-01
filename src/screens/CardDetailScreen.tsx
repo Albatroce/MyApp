@@ -11,11 +11,7 @@ import {
 } from 'react-native';
 import learningService from '../services/learningService';
 import { Card } from '../types/Learning';
-
-interface CardDetailScreenProps {
-  navigation: any;
-  route: { params: { cardId: string } };
-}
+import { CardDetailScreenProps } from '../navigation/types';
 
 export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, route }) => {
   const { cardId } = route.params;

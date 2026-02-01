@@ -8,15 +8,15 @@ const mockNavigation = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
 
 const mockRoute = {
   params: { deckId: 'deck-123' },
-};
+} as any;
 
 const mockRouteNoDeck = {
   params: {},
-};
+} as any;
 
 const mockGetAllDecks = jest.fn();
 const mockCreateCard = jest.fn();
@@ -267,7 +267,7 @@ describe('ImportCSVScreen - without route', () => {
 
   it('should render without route params', async () => {
     const { getByText } = render(
-      <ImportCSVScreen navigation={mockNavigation} />
+      <ImportCSVScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

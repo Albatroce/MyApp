@@ -11,11 +11,7 @@ import {
 } from 'react-native';
 import { testService } from '../services/testService';
 import { Test } from '../types/Test';
-
-interface CreateTestScreenProps {
-  navigation: any;
-  route: { params: { deckId: string } };
-}
+import { CreateTestScreenProps } from '../navigation/types';
 
 interface QuestionFormState {
   id?: string;
@@ -26,7 +22,7 @@ interface QuestionFormState {
 }
 
 export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, route }) => {
-  const { deckId } = route.params;
+  const deckId = route.params?.deckId;
   const [testName, setTestName] = useState('');
   const [questions, setQuestions] = useState<QuestionFormState[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState<QuestionFormState>({

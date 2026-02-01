@@ -4,13 +4,15 @@ import { HomeScreen } from '../src/screens/HomeScreen';
 import { EngagementScreen } from '../src/screens/EngagementScreen';
 import { ChallengesScreen } from '../src/screens/ChallengesScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 // Mock learningService
 jest.mock('../src/services/learningService', () => ({
@@ -62,7 +64,7 @@ describe('Navigation and Interactive Elements', () => {
       let instance: any;
       await ReactTestRenderer.act(async () => {
         instance = ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -85,7 +87,7 @@ describe('Navigation and Interactive Elements', () => {
       let instance: any;
       await ReactTestRenderer.act(async () => {
         instance = ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -108,7 +110,7 @@ describe('Navigation and Interactive Elements', () => {
       let instance: any;
       await ReactTestRenderer.act(async () => {
         instance = ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -129,7 +131,7 @@ describe('Navigation and Interactive Elements', () => {
       
       await ReactTestRenderer.act(async () => {
         ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -140,7 +142,7 @@ describe('Navigation and Interactive Elements', () => {
       let instance: any;
       await ReactTestRenderer.act(async () => {
         instance = ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 

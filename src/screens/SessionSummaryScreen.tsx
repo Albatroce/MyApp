@@ -2,22 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 import learningService from '../services/learningService';
 import { uiLogger } from '../utils/logger';
-
-interface SessionSummaryScreenProps {
-  navigation: any;
-  route: {
-    params: {
-      stats: {
-        again: number;
-        hard: number;
-        good: number;
-        easy: number;
-        totalCards: number;
-        timeSpent?: number;
-      };
-    };
-  };
-}
+import { SessionSummaryScreenProps } from '../navigation/types';
 
 export const SessionSummaryScreen: React.FC<SessionSummaryScreenProps> = ({
   navigation,

@@ -13,11 +13,7 @@ import { Picker } from '@react-native-picker/picker';
 import learningService from '../services/learningService';
 import { Section } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
-
-interface CreateCardScreenProps {
-  navigation: any;
-  route: { params: { deckId: string } };
-}
+import { CreateCardScreenProps } from '../navigation/types';
 
 export const CreateCardScreen: React.FC<CreateCardScreenProps> = ({ navigation, route }) => {
   const { deckId } = route.params;

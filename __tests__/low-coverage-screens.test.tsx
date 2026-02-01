@@ -6,18 +6,19 @@ import { CreateDeckScreen } from '../src/screens/CreateDeckScreen';
 import { DeckDetailScreen } from '../src/screens/DeckDetailScreen';
 import { SessionScreen } from '../src/screens/SessionScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
 // Mock routes
-const mockImportCSVRoute = { params: { deckId: 'deck-1' } };
-const mockDeckDetailRoute = { params: { deckId: 'deck-1' } };
+const mockRoute = { params: {} } as any;
+const mockImportCSVRoute = { params: { deckId: 'deck-1' } } as any;
+const mockDeckDetailRoute = { params: { deckId: 'deck-1' } } as any;
 
 // Mock Picker component
 jest.mock('@react-native-picker/picker', () => {
@@ -221,7 +222,7 @@ describe('ImportCSVScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <ImportCSVScreen navigation={mockNavigation} />
+        <ImportCSVScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -238,7 +239,7 @@ describe('SettingsScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <SettingsScreen navigation={mockNavigation} />
+        <SettingsScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
     expect(instance!).toBeDefined();
@@ -249,7 +250,7 @@ describe('SettingsScreen', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <SettingsScreen navigation={mockNavigation} />
+        <SettingsScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -264,7 +265,7 @@ describe('SettingsScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <SettingsScreen navigation={mockNavigation} />
+        <SettingsScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -285,7 +286,7 @@ describe('CreateDeckScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
     expect(instance!).toBeDefined();
@@ -295,7 +296,7 @@ describe('CreateDeckScreen', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -305,7 +306,7 @@ describe('CreateDeckScreen', () => {
   it('should go back when cancel is pressed', async () => {
     await act(async () => {
       ReactTestRenderer.create(
-        <CreateDeckScreen navigation={mockNavigation} />
+        <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -398,7 +399,7 @@ describe('SessionScreen Additional Tests', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <SessionScreen navigation={mockNavigation} />
+        <SessionScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
     expect(instance!).toBeDefined();
@@ -409,7 +410,7 @@ describe('SessionScreen Additional Tests', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <SessionScreen navigation={mockNavigation} />
+        <SessionScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -459,7 +460,7 @@ describe('Screen Navigation Tests', () => {
 
     await act(async () => {
       ReactTestRenderer.create(
-        <SettingsScreen navigation={mockNavigation} />
+        <SettingsScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -528,7 +529,7 @@ describe('Error Handling', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <SettingsScreen navigation={mockNavigation} />
+        <SettingsScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 

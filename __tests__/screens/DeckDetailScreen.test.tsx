@@ -9,11 +9,11 @@ const mockNavigation = {
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
 const mockRoute = {
   params: { deckId: 'deck-123' },
-};
+} as any;
 
 const mockGetDeckById = jest.fn();
 const mockGetCardsByDeckId = jest.fn();

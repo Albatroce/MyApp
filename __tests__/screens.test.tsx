@@ -5,17 +5,20 @@ import { EngagementScreen } from '../src/screens/EngagementScreen';
 import { ChallengesScreen } from '../src/screens/ChallengesScreen';
 import { SessionSummaryScreen } from '../src/screens/SessionSummaryScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
-// Mock route for screens that need params
-const mockRoute = {
+// Mock route for screens without params
+const mockRoute = { params: {} } as any;
+
+// Mock route for SessionSummaryScreen
+const mockSummaryRoute = {
   params: {
     stats: {
       again: 2,
@@ -25,7 +28,7 @@ const mockRoute = {
       totalCards: 20,
     },
   },
-};
+} as any;
 
 // Mock learningService
 jest.mock('../src/services/learningService', () => ({
@@ -139,7 +142,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
       expect(instance!).toBeDefined();
@@ -150,7 +153,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -167,7 +170,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -184,7 +187,7 @@ describe('Screen Tests', () => {
 
       await act(async () => {
         ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -201,7 +204,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
       expect(instance!).toBeDefined();
@@ -211,7 +214,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -228,7 +231,7 @@ describe('Screen Tests', () => {
 
       await act(async () => {
         ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -243,7 +246,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -261,7 +264,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
       expect(instance!).toBeDefined();
@@ -272,7 +275,7 @@ describe('Screen Tests', () => {
 
       await act(async () => {
         ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -287,7 +290,7 @@ describe('Screen Tests', () => {
       let instance: ReactTestRenderer.ReactTestRenderer;
       await act(async () => {
         instance = ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -307,7 +310,7 @@ describe('Screen Tests', () => {
         instance = ReactTestRenderer.create(
           <SessionSummaryScreen
             navigation={mockNavigation}
-            route={mockRoute as any}
+            route={mockSummaryRoute}
           />
         );
       });
@@ -320,7 +323,7 @@ describe('Screen Tests', () => {
         instance = ReactTestRenderer.create(
           <SessionSummaryScreen
             navigation={mockNavigation}
-            route={mockRoute as any}
+            route={mockSummaryRoute}
           />
         );
       });
@@ -338,7 +341,7 @@ describe('Screen Tests', () => {
         ReactTestRenderer.create(
           <SessionSummaryScreen
             navigation={mockNavigation}
-            route={mockRoute as any}
+            route={mockSummaryRoute}
           />
         );
       });
@@ -358,7 +361,7 @@ describe('Screen Tests', () => {
         ReactTestRenderer.create(
           <SessionSummaryScreen
             navigation={mockNavigation}
-            route={mockRoute as any}
+            route={mockSummaryRoute}
           />
         );
       });
@@ -375,7 +378,7 @@ describe('Screen Tests', () => {
     it('should navigate to Engagement from HomeScreen', async () => {
       await act(async () => {
         ReactTestRenderer.create(
-          <HomeScreen navigation={mockNavigation} />
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -387,7 +390,7 @@ describe('Screen Tests', () => {
     it('should navigate to Challenges from EngagementScreen', async () => {
       await act(async () => {
         ReactTestRenderer.create(
-          <EngagementScreen navigation={mockNavigation} />
+          <EngagementScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -399,7 +402,7 @@ describe('Screen Tests', () => {
     it('should go back from ChallengesScreen', async () => {
       await act(async () => {
         ReactTestRenderer.create(
-          <ChallengesScreen navigation={mockNavigation} />
+          <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
         );
       });
 
@@ -413,7 +416,7 @@ describe('Screen Tests', () => {
         ReactTestRenderer.create(
           <SessionSummaryScreen
             navigation={mockNavigation}
-            route={mockRoute as any}
+            route={mockSummaryRoute}
           />
         );
       });
@@ -433,7 +436,7 @@ describe('Screen Error Handling', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <HomeScreen navigation={mockNavigation} />
+        <HomeScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -461,7 +464,7 @@ describe('Screen Error Handling', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <EngagementScreen navigation={mockNavigation} />
+        <EngagementScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 
@@ -479,7 +482,7 @@ describe('Screen Error Handling', () => {
     let instance: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
       instance = ReactTestRenderer.create(
-        <ChallengesScreen navigation={mockNavigation} />
+        <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
       );
     });
 

@@ -10,10 +10,7 @@ import {
 } from 'react-native';
 import { Test } from '../types/Test';
 import { testService } from '../services/testService';
-
-interface TestListScreenProps {
-  navigation: any;
-}
+import { TestListScreenProps } from '../navigation/types';
 
 export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) => {
   const [tests, setTests] = useState<Test[]>([]);

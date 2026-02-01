@@ -12,10 +12,7 @@ import learningService from '../services/learningService';
 import { Deck } from '../types/Learning';
 import { getStreakLevel } from '../utils/streakLevels';
 import { uiLogger } from '../utils/logger';
-
-interface HomeScreenProps {
-  navigation: any;
-}
+import { HomeScreenProps } from '../navigation/types';
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const [decks, setDecks] = useState<Deck[]>([]);

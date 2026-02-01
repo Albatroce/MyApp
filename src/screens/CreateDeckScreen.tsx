@@ -10,10 +10,7 @@ import {
 } from 'react-native';
 import learningService from '../services/learningService';
 import { uiLogger } from '../utils/logger';
-
-interface CreateDeckScreenProps {
-  navigation: any;
-}
+import { CreateDeckScreenProps } from '../navigation/types';
 
 export const CreateDeckScreen: React.FC<CreateDeckScreenProps> = ({ navigation }) => {
   const [name, setName] = useState('');

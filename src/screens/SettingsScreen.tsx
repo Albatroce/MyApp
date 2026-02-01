@@ -13,10 +13,7 @@ import {
 import learningService from '../services/learningService';
 import { Settings, NotificationSettings } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
-
-interface SettingsScreenProps {
-  navigation: any;
-}
+import { SettingsScreenProps } from '../navigation/types';
 
 const DAYS = [
   { value: 0, label: 'Dimanche', short: 'Dim' },

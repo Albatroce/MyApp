@@ -15,7 +15,9 @@ const mockNavigation = {
     }
     return jest.fn();
   }),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 const mockGetAllChallenges = jest.fn();
 const mockCreateChallenge = jest.fn();
@@ -100,14 +102,14 @@ describe('ChallengesScreen', () => {
     mockGetAllChallenges.mockImplementation(() => new Promise(() => {}));
 
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     expect(getByText('Chargement...')).toBeTruthy();
   });
 
   it('should load challenges on mount', async () => {
-    render(<ChallengesScreen navigation={mockNavigation} />);
+    render(<ChallengesScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetAllChallenges).toHaveBeenCalled();
@@ -116,7 +118,7 @@ describe('ChallengesScreen', () => {
 
   it('should display title', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -126,7 +128,7 @@ describe('ChallengesScreen', () => {
 
   it('should display active challenges section', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -138,7 +140,7 @@ describe('ChallengesScreen', () => {
 
   it('should display progress for active challenges', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -149,7 +151,7 @@ describe('ChallengesScreen', () => {
 
   it('should display available challenges section', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -161,7 +163,7 @@ describe('ChallengesScreen', () => {
 
   it('should display completed challenges section', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -173,7 +175,7 @@ describe('ChallengesScreen', () => {
 
   it('should display completion date for completed challenges', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -183,7 +185,7 @@ describe('ChallengesScreen', () => {
 
   it('should activate challenge when pressed', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -206,7 +208,7 @@ describe('ChallengesScreen', () => {
 
   it('should navigate back when back button is pressed', async () => {
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -223,7 +225,7 @@ describe('ChallengesScreen', () => {
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce(mockActiveChallenges);
 
-    render(<ChallengesScreen navigation={mockNavigation} />);
+    render(<ChallengesScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockCreateChallenge).toHaveBeenCalledTimes(3);
@@ -231,7 +233,7 @@ describe('ChallengesScreen', () => {
   });
 
   it('should refresh challenges on focus', async () => {
-    render(<ChallengesScreen navigation={mockNavigation} />);
+    render(<ChallengesScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetAllChallenges).toHaveBeenCalledTimes(1);
@@ -252,7 +254,7 @@ describe('ChallengesScreen', () => {
   it('should handle loading error', async () => {
     mockGetAllChallenges.mockRejectedValueOnce(new Error('Load error'));
 
-    render(<ChallengesScreen navigation={mockNavigation} />);
+    render(<ChallengesScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(Alert.alert).toHaveBeenCalledWith('Erreur', 'Impossible de charger les défis');
@@ -263,7 +265,7 @@ describe('ChallengesScreen', () => {
     mockCreateChallenge.mockRejectedValueOnce(new Error('Activate error'));
 
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -283,7 +285,7 @@ describe('ChallengesScreen', () => {
     mockGetAllChallenges.mockResolvedValue([mockActiveChallenges[0]]);
 
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -300,7 +302,7 @@ describe('ChallengesScreen', () => {
     ]);
 
     const { queryByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -315,7 +317,7 @@ describe('ChallengesScreen', () => {
     ]);
 
     const { getByText, queryByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -330,7 +332,7 @@ describe('ChallengesScreen', () => {
     ]);
 
     const { getByText } = render(
-      <ChallengesScreen navigation={mockNavigation} />
+      <ChallengesScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

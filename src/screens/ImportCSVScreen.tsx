@@ -12,11 +12,7 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import learningService from '../services/learningService';
 import { Deck } from '../types/Learning';
-
-interface ImportCSVScreenProps {
-  navigation: any;
-  route?: { params?: { deckId?: string } };
-}
+import { ImportCSVScreenProps } from '../navigation/types';
 
 export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, route }) => {
   const [csvContent, setCsvContent] = useState('');

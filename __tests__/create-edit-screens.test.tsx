@@ -5,14 +5,14 @@ import { EditCardScreen } from '../src/screens/EditCardScreen';
 import { ImportCSVScreen } from '../src/screens/ImportCSVScreen';
 import { CardDetailScreen } from '../src/screens/CardDetailScreen';
 
-// Mock navigation
+// Mock navigation - cast to any for test flexibility
 const mockNavigation = {
   navigate: jest.fn(),
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
   setOptions: jest.fn(),
-};
+} as any;
 
 // Mock route for CreateCardScreen
 const mockCreateCardRoute = {

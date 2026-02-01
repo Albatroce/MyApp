@@ -11,10 +11,7 @@ import {
 } from 'react-native';
 import { Test, Question, Answer } from '../types/Test';
 import { testService } from '../services/testService';
-
-interface QuestionnaireScreenProps {
-  navigation: any;
-}
+import { QuestionnaireScreenProps } from '../navigation/types';
 
 export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ navigation }) => {
   const [tests, setTests] = useState<Test[]>([]);

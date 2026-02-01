@@ -11,10 +11,7 @@ import {
 import learningService from '../services/learningService';
 import { Challenge } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
-
-interface ChallengesScreenProps {
-  navigation: any;
-}
+import { ChallengesScreenProps } from '../navigation/types';
 
 export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }) => {
   const [challenges, setChallenges] = useState<Challenge[]>([]);

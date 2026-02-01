@@ -9,7 +9,9 @@ const mockNavigation = {
   goBack: jest.fn(),
   dispatch: jest.fn(),
   addListener: jest.fn(() => jest.fn()),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 // Mock learningService
 const mockCreateDeck = jest.fn();
@@ -44,7 +46,7 @@ describe('CreateDeckScreen', () => {
 
   it('should render all input fields', () => {
     const { getByTestId, getByPlaceholderText } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     expect(getByTestId('deck-name-input')).toBeTruthy();
@@ -55,7 +57,7 @@ describe('CreateDeckScreen', () => {
 
   it('should show error alert when name is empty', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     const createButton = getByTestId('create-deck-button');
@@ -67,7 +69,7 @@ describe('CreateDeckScreen', () => {
 
   it('should show error alert when name is only whitespace', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     const nameInput = getByTestId('deck-name-input');
@@ -81,7 +83,7 @@ describe('CreateDeckScreen', () => {
 
   it('should create deck with valid data', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     const nameInput = getByTestId('deck-name-input');
@@ -110,7 +112,7 @@ describe('CreateDeckScreen', () => {
 
   it('should navigate back after successful creation', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), 'Test Deck');
@@ -129,7 +131,7 @@ describe('CreateDeckScreen', () => {
     mockCreateDeck.mockRejectedValueOnce(new Error('Network error'));
 
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), 'Test Deck');
@@ -150,7 +152,7 @@ describe('CreateDeckScreen', () => {
     mockCreateDeck.mockRejectedValueOnce('String error');
 
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), 'Test Deck');
@@ -169,7 +171,7 @@ describe('CreateDeckScreen', () => {
 
   it('should navigate back when cancel is pressed', () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     const cancelButton = getByTestId('cancel-button');
@@ -180,7 +182,7 @@ describe('CreateDeckScreen', () => {
 
   it('should trim whitespace from inputs', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), '  Trimmed Name  ');
@@ -203,7 +205,7 @@ describe('CreateDeckScreen', () => {
 
   it('should filter empty tags', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), 'Test');
@@ -224,7 +226,7 @@ describe('CreateDeckScreen', () => {
 
   it('should create deck without tags', async () => {
     const { getByTestId } = render(
-      <CreateDeckScreen navigation={mockNavigation} />
+      <CreateDeckScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     fireEvent.changeText(getByTestId('deck-name-input'), 'No Tags Deck');

@@ -14,7 +14,9 @@ const mockNavigation = {
     }
     return jest.fn(); // Return unsubscribe function
   }),
-};
+} as any;
+
+const mockRoute = { params: {} } as any;
 
 let mockFocusCallback: (() => void) | null = null;
 
@@ -78,7 +80,7 @@ describe('HomeScreen', () => {
 
   it('should render the home screen', async () => {
     const { getByTestId, getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -88,7 +90,7 @@ describe('HomeScreen', () => {
   });
 
   it('should load decks on mount', async () => {
-    render(<HomeScreen navigation={mockNavigation} />);
+    render(<HomeScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetAllDecks).toHaveBeenCalled();
@@ -96,7 +98,7 @@ describe('HomeScreen', () => {
   });
 
   it('should load engagement stats on mount', async () => {
-    render(<HomeScreen navigation={mockNavigation} />);
+    render(<HomeScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetCurrentStreak).toHaveBeenCalled();
@@ -106,7 +108,7 @@ describe('HomeScreen', () => {
 
   it('should display decks list', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -117,7 +119,7 @@ describe('HomeScreen', () => {
 
   it('should display deck description', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -128,7 +130,7 @@ describe('HomeScreen', () => {
 
   it('should display deck tags', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -141,7 +143,7 @@ describe('HomeScreen', () => {
     mockGetAllDecks.mockResolvedValue([]);
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -151,7 +153,7 @@ describe('HomeScreen', () => {
 
   it('should navigate to DeckDetail when deck is pressed', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -165,7 +167,7 @@ describe('HomeScreen', () => {
 
   it('should show delete confirmation when delete is pressed', async () => {
     const { getAllByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -190,7 +192,7 @@ describe('HomeScreen', () => {
     });
 
     const { getAllByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -213,7 +215,7 @@ describe('HomeScreen', () => {
 
   it('should navigate to CreateDeck', async () => {
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -227,7 +229,7 @@ describe('HomeScreen', () => {
 
   it('should navigate to Session with complete mode', async () => {
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -250,7 +252,7 @@ describe('HomeScreen', () => {
     mockGetSettings.mockResolvedValue({ ...mockSettings, defaultSessionMode: 'timeboxed' });
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -271,7 +273,7 @@ describe('HomeScreen', () => {
 
   it('should navigate to Settings', async () => {
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -285,7 +287,7 @@ describe('HomeScreen', () => {
 
   it('should navigate to Engagement', async () => {
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -299,7 +301,7 @@ describe('HomeScreen', () => {
 
   it('should display streak section', async () => {
     const { getByTestId, getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -313,7 +315,7 @@ describe('HomeScreen', () => {
     mockGetCurrentStreak.mockResolvedValue(1);
 
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -323,7 +325,7 @@ describe('HomeScreen', () => {
 
   it('should display streak emoji and verbatim', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -334,7 +336,7 @@ describe('HomeScreen', () => {
 
   it('should display weekly goal progress', async () => {
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -346,7 +348,7 @@ describe('HomeScreen', () => {
     mockGetWeeklyGoalProgress.mockResolvedValue({ progress: 30, value: 60, type: 'time' });
 
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -358,7 +360,7 @@ describe('HomeScreen', () => {
     mockGetWeeklyGoalProgress.mockResolvedValue({ progress: 45, value: 50, type: 'cards' });
 
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -370,7 +372,7 @@ describe('HomeScreen', () => {
     mockGetWeeklyGoalProgress.mockResolvedValue({ progress: 0, value: 0, type: 'cards' });
 
     const { queryByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -379,7 +381,7 @@ describe('HomeScreen', () => {
   });
 
   it('should refresh data on focus', async () => {
-    render(<HomeScreen navigation={mockNavigation} />);
+    render(<HomeScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetAllDecks).toHaveBeenCalledTimes(1);
@@ -401,7 +403,7 @@ describe('HomeScreen', () => {
     mockGetCurrentStreak.mockResolvedValue(null);
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -413,7 +415,7 @@ describe('HomeScreen', () => {
     mockGetWeeklyGoalProgress.mockResolvedValue(null);
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -425,7 +427,7 @@ describe('HomeScreen', () => {
     mockGetCurrentStreak.mockRejectedValueOnce(new Error('Stats error'));
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -437,7 +439,7 @@ describe('HomeScreen', () => {
     mockGetSettings.mockRejectedValue(new Error('Settings error'));
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -450,7 +452,7 @@ describe('HomeScreen', () => {
     const mockDate = new Date('2024-01-07T12:00:00'); // Sunday
     jest.spyOn(global, 'Date').mockImplementation(() => mockDate as unknown as Date);
 
-    render(<HomeScreen navigation={mockNavigation} />);
+    render(<HomeScreen navigation={mockNavigation} route={mockRoute} />);
 
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalled();
@@ -463,7 +465,7 @@ describe('HomeScreen', () => {
     mockGetSettings.mockResolvedValue({ ...mockSettings, activeDays: [] });
 
     const { getByTestId } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
@@ -475,7 +477,7 @@ describe('HomeScreen', () => {
     mockGetCurrentStreak.mockResolvedValue(0);
 
     const { getByText } = render(
-      <HomeScreen navigation={mockNavigation} />
+      <HomeScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {

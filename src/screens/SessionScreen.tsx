@@ -3,10 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-na
 import learningService from '../services/learningService';
 import { Card } from '../types/Learning';
 import { fsrs } from '../utils/scheduler';
-
-interface SessionScreenProps {
-  navigation: any;
-}
+import { SessionScreenProps } from '../navigation/types';
 
 export const SessionScreen: React.FC<SessionScreenProps> = ({ navigation }) => {
   const [cards, setCards] = useState<Card[]>([]);
