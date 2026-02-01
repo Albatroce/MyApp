@@ -540,6 +540,30 @@ describe('LearningService', () => {
 
       expect(result).toBeNull();
     });
+
+    it('should preserve direction field when duplicating', async () => {
+      const originalCard = {
+        id: 'card-1',
+        deckId: 'deck-1',
+        question: 'Question',
+        answer: 'Answer',
+        tags: '[]',
+        direction: 'verso',
+        status: 'review',
+        stability: 5,
+        difficulty: 2.0,
+        interval: 10,
+        version: 1,
+        isSynced: 0,
+      };
+      mockDatabase.init.mockResolvedValue(undefined);
+      mockDatabase.getFirst.mockResolvedValue(originalCard);
+      mockDatabase.executeSql.mockResolvedValue(undefined);
+
+      const result = await learningService.duplicateCard('card-1');
+
+      expect(result?.direction).toBe('verso');
+    });
   });
 
   describe('getAllTags', () => {

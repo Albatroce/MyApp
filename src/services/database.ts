@@ -113,15 +113,169 @@ class Database {
 
   private async _handleSelect(table: string, sql: string, params: unknown[]): Promise<TableRow[]> {
     const key = `${DB_PREFIX}${table}`;
-    const items = await this._getTableData(key);
+    let items = await this._getTableData(key);
+    let paramIndex = 0;
+
+    // Check for DISTINCT
+    const isDistinct = /SELECT\s+DISTINCT/i.test(sql);
+
+    // Handle WHERE clause with multiple conditions
     if (sql.includes('WHERE')) {
-      const whereMatch = sql.match(/WHERE\s+(\w+)\s*=\s*\?/i);
-      if (whereMatch) {
-        const column = whereMatch[1];
-        return items.filter(item => item[column] === params[0]);
+      items = this._applyWhereClause(items, sql, params, paramIndex);
+      // Count how many params were used by WHERE clause
+      const whereParamCount = (sql.match(/\?/g) || []).length;
+      const orderByMatch = sql.match(/ORDER\s+BY/i);
+      const limitMatch = sql.match(/LIMIT\s+\?/i);
+      if (orderByMatch) {
+        paramIndex = whereParamCount - (limitMatch ? 1 : 0);
       }
     }
+
+    // Handle ORDER BY clause
+    const orderByMatch = sql.match(/ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?/i);
+    if (orderByMatch) {
+      const orderColumn = orderByMatch[1];
+      const orderDirection = (orderByMatch[2] || 'ASC').toUpperCase();
+      items = this._sortItems(items, orderColumn, orderDirection);
+    }
+
+    // Handle LIMIT clause
+    const limitMatch = sql.match(/LIMIT\s+(\d+|\?)/i);
+    if (limitMatch) {
+      let limitValue: number;
+      if (limitMatch[1] === '?') {
+        // Find the last param (LIMIT is typically last)
+        limitValue = Number(params[params.length - 1]) || items.length;
+      } else {
+        limitValue = parseInt(limitMatch[1], 10);
+      }
+      items = items.slice(0, limitValue);
+    }
+
+    // Handle DISTINCT - extract unique values for specified column
+    if (isDistinct) {
+      const columnMatch = sql.match(/SELECT\s+DISTINCT\s+(\w+)/i);
+      if (columnMatch) {
+        const distinctColumn = columnMatch[1];
+        const seen = new Set<unknown>();
+        items = items.filter(item => {
+          const value = item[distinctColumn];
+          if (seen.has(value)) {
+            return false;
+          }
+          seen.add(value);
+          return true;
+        });
+      }
+    }
+
     return items;
+  }
+
+  /**
+   * Apply WHERE clause filters to items
+   * Supports: =, !=, <, >, <=, >=, AND conditions
+   */
+  private _applyWhereClause(
+    items: TableRow[],
+    sql: string,
+    params: unknown[],
+    _startParamIndex: number
+  ): TableRow[] {
+    // Extract WHERE clause only (stop at ORDER BY or LIMIT)
+    const whereClauseMatch = sql.match(/WHERE\s+(.+?)(?:\s+ORDER\s+BY|\s+LIMIT|$)/i);
+    if (!whereClauseMatch) {
+      return items;
+    }
+
+    const whereClause = whereClauseMatch[1].trim();
+
+    // Count params used in WHERE clause only (not ORDER BY or LIMIT params)
+    const whereParamCount = (whereClause.match(/\?/g) || []).length;
+    const whereParams = params.slice(0, whereParamCount);
+
+    // Split by AND (simple implementation)
+    const conditions = whereClause.split(/\s+AND\s+/i);
+
+    return items.filter(item => {
+      // Reset param index for each item evaluation
+      let localParamIndex = 0;
+
+      return conditions.every(condition => {
+        // Match: column operator value/placeholder
+        const condMatch = condition.match(/(\w+)\s*(=|!=|<>|<=|>=|<|>)\s*(\?|"[^"]*"|'[^']*'|\d+)/);
+        if (!condMatch) {
+          return true; // Skip unparseable conditions
+        }
+
+        const column = condMatch[1];
+        const operator = condMatch[2];
+        let value: unknown;
+
+        if (condMatch[3] === '?') {
+          value = whereParams[localParamIndex++];
+        } else if (condMatch[3].startsWith('"') || condMatch[3].startsWith("'")) {
+          // Remove quotes from literal string
+          value = condMatch[3].slice(1, -1);
+        } else {
+          // Numeric literal
+          value = parseFloat(condMatch[3]);
+        }
+
+        const itemValue = item[column];
+
+        switch (operator) {
+          case '=':
+            return itemValue === value;
+          case '!=':
+          case '<>':
+            return itemValue !== value;
+          case '<':
+            return (itemValue as number) < (value as number);
+          case '>':
+            return (itemValue as number) > (value as number);
+          case '<=':
+            return (itemValue as number) <= (value as number);
+          case '>=':
+            return (itemValue as number) >= (value as number);
+          default:
+            return true;
+        }
+      });
+    });
+  }
+
+  /**
+   * Sort items by column and direction
+   */
+  private _sortItems(items: TableRow[], column: string, direction: string): TableRow[] {
+    return [...items].sort((a, b) => {
+      const aVal = a[column];
+      const bVal = b[column];
+
+      // Handle null/undefined
+      if (aVal == null && bVal == null) return 0;
+      if (aVal == null) return direction === 'ASC' ? -1 : 1;
+      if (bVal == null) return direction === 'ASC' ? 1 : -1;
+
+      // String comparison
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
+        const comparison = aVal.localeCompare(bVal);
+        return direction === 'ASC' ? comparison : -comparison;
+      }
+
+      // Numeric/date comparison
+      const aNum = typeof aVal === 'string' ? new Date(aVal).getTime() : Number(aVal);
+      const bNum = typeof bVal === 'string' ? new Date(bVal).getTime() : Number(bVal);
+
+      if (isNaN(aNum) || isNaN(bNum)) {
+        // Fallback to string comparison
+        const comparison = String(aVal).localeCompare(String(bVal));
+        return direction === 'ASC' ? comparison : -comparison;
+      }
+
+      return direction === 'ASC' ? aNum - bNum : bNum - aNum;
+    });
   }
 
   private async _handleUpdate(table: string, sql: string, params: unknown[]): Promise<TableRow[]> {

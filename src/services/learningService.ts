@@ -435,6 +435,7 @@ class LearningService {
       answer: originalCard.answer,
       image: originalCard.image,
       tags: originalCard.tags,
+      direction: originalCard.direction,
       status: fsrsParams.status,
       stability: fsrsParams.stability,
       difficulty: fsrsParams.difficulty,
@@ -499,8 +500,18 @@ class LearningService {
     ];
     let csv = headers.join(';') + '\n';
 
+    // Pre-fetch all decks to avoid N+1 query problem
+    const deckIds = [...new Set(cards.map(c => c.deckId))];
+    const deckMap = new Map<string, Deck>();
+    for (const deckId of deckIds) {
+      const deck = await this.getDeckById(deckId);
+      if (deck) {
+        deckMap.set(deckId, deck);
+      }
+    }
+
     for (const card of cards) {
-      const deck = await this.getDeckById(card.deckId);
+      const deck = deckMap.get(card.deckId);
       const tags = card.tags.join(',');
       const row = [
         card.id,
