@@ -73,3 +73,31 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Environment variables
+.env
+.env.local
+.env*.local
+.env.development
+.env.production
+.env.staging
+
+# Build outputs and logs
+*.log
+build-output.log
+build_output.log
+lint-output.txt
+lint_output.log
+temp-*.txt
+temp_*.txt
+
+# Test outputs
+test-results/
+playwright-report/
+
+# Documentation temporaire (à nettoyer)
+*_COMPLETE.txt
+*_SUMMARY.txt
+URGENT.txt
+TLDR.txt
+ACTION_REQUIRED.txt
