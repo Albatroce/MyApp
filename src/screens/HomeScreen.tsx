@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback, memo } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,34 @@ import { Deck } from '../types/Learning';
 import { getStreakLevel } from '../utils/streakLevels';
 import { uiLogger } from '../utils/logger';
 import { HomeScreenProps } from '../navigation/types';
+
+// Memoized deck item component to prevent unnecessary re-renders
+interface DeckItemProps {
+  deck: Deck;
+  onPress: (deckId: string) => void;
+  onDelete: (deckId: string, deckName: string) => void;
+}
+
+const DeckItem = memo<DeckItemProps>(({ deck, onPress, onDelete }) => (
+  <View style={styles.deckItem} accessible={true} accessibilityRole="button">
+    <TouchableOpacity
+      style={styles.deckContent}
+      onPress={() => onPress(deck.id)}
+      accessibilityLabel={`Ouvrir le deck ${deck.name}`}
+      accessibilityHint="Appuyez pour voir les cartes de ce deck">
+      <Text style={styles.deckName}>{deck.name}</Text>
+      <Text style={styles.deckDescription}>{deck.description || 'Aucune description'}</Text>
+      <Text style={styles.deckStats}>Tags: {deck.tags.join(', ') || 'Aucun'}</Text>
+    </TouchableOpacity>
+    <TouchableOpacity
+      style={styles.deleteButton}
+      onPress={() => onDelete(deck.id, deck.name)}
+      accessibilityLabel={`Supprimer le deck ${deck.name}`}
+      accessibilityHint="Appuyez pour supprimer ce deck">
+      <Text style={styles.deleteText}>Suppr</Text>
+    </TouchableOpacity>
+  </View>
+));
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const [decks, setDecks] = useState<Deck[]>([]);
@@ -85,7 +113,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     }
   };
 
-  const handleDeleteDeck = (deckId: string, deckName: string) => {
+  const handleDeleteDeck = useCallback((deckId: string, deckName: string) => {
     Alert.alert('Supprimer le deck', `Êtes-vous sûr de vouloir supprimer "${deckName}" ?`, [
       { text: 'Annuler', style: 'cancel' },
       {
@@ -97,24 +125,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         },
       },
     ]);
-  };
+  }, []);
 
-  const renderDeck = ({ item }: { item: Deck }) => (
-    <View style={styles.deckItem}>
-      <TouchableOpacity
-        style={styles.deckContent}
-        onPress={() => navigation.navigate('DeckDetail', { deckId: item.id })}>
-        <Text style={styles.deckName}>{item.name}</Text>
-        <Text style={styles.deckDescription}>{item.description || 'Aucune description'}</Text>
-        <Text style={styles.deckStats}>Tags: {item.tags.join(', ') || 'Aucun'}</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.deleteButton}
-        onPress={() => handleDeleteDeck(item.id, item.name)}>
-        <Text style={styles.deleteText}>Suppr</Text>
-      </TouchableOpacity>
-    </View>
+  const handleDeckPress = useCallback(
+    (deckId: string) => {
+      navigation.navigate('DeckDetail', { deckId });
+    },
+    [navigation]
   );
+
+  const renderDeck = useCallback(
+    ({ item }: { item: Deck }) => (
+      <DeckItem deck={item} onPress={handleDeckPress} onDelete={handleDeleteDeck} />
+    ),
+    [handleDeckPress, handleDeleteDeck]
+  );
+
+  const keyExtractor = useCallback((item: Deck) => item.id, []);
 
   return (
     <SafeAreaView style={styles.container} testID="home-screen">
@@ -177,7 +204,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
         <FlatList
           data={decks}
-          keyExtractor={item => item.id}
+          keyExtractor={keyExtractor}
           renderItem={renderDeck}
           ListEmptyComponent={
             <Text style={styles.emptyText} testID="empty-decks-message">
@@ -190,7 +217,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         <TouchableOpacity
           style={styles.button}
           onPress={() => navigation.navigate('CreateDeck')}
-          testID="create-deck-button">
+          testID="create-deck-button"
+          accessibilityLabel="Créer un nouveau deck"
+          accessibilityRole="button">
           <Text style={styles.buttonText}>Créer un Deck</Text>
         </TouchableOpacity>
 
@@ -203,21 +232,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               maxCards: settings.defaultSessionMode === 'timeboxed' ? 10 : undefined,
             });
           }}
-          testID="start-session-button">
+          testID="start-session-button"
+          accessibilityLabel="Lancer une session de révision"
+          accessibilityRole="button">
           <Text style={styles.buttonText}>Lancer une Session</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.settingsButton]}
           onPress={() => navigation.navigate('Settings')}
-          testID="settings-button">
+          testID="settings-button"
+          accessibilityLabel="Ouvrir les paramètres"
+          accessibilityRole="button">
           <Text style={styles.buttonText}>Paramètres</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.engagementButton]}
           onPress={() => navigation.navigate('Engagement')}
-          testID="engagement-button">
+          testID="engagement-button"
+          accessibilityLabel="Voir mon engagement et mes statistiques"
+          accessibilityRole="button">
           <Text style={styles.buttonText}>Mon engagement</Text>
         </TouchableOpacity>
       </View>

@@ -10,6 +10,12 @@ import {
 } from '../types/Learning';
 import { fsrs } from '../utils/scheduler';
 import { logger } from '../utils/logger';
+import {
+  validateCardInput,
+  validateSettingsInput,
+  sanitizeString,
+  sanitizeTags,
+} from '../utils/validation';
 
 const serviceLogger = logger.createContext('LearningService');
 
@@ -106,6 +112,13 @@ class LearningService {
 
   async saveSettings(settings: Partial<Settings>): Promise<void> {
     await this.init();
+
+    // Validate input
+    const validation = validateSettingsInput(settings);
+    if (!validation.isValid) {
+      throw new Error(`Invalid settings: ${validation.errors.join(', ')}`);
+    }
+
     const current = await this.getSettings();
     const updated = {
       ...current,
@@ -318,9 +331,20 @@ class LearningService {
     direction?: Card['direction'];
   }): Promise<Card> {
     await this.init();
+
+    // Validate input
+    const validation = validateCardInput(card);
+    if (!validation.isValid) {
+      throw new Error(`Invalid card data: ${validation.errors.join(', ')}`);
+    }
+
+    // Sanitize input
+    const sanitizedQuestion = sanitizeString(card.question);
+    const sanitizedAnswer = sanitizeString(card.answer);
+    const sanitizedTags = sanitizeTags(card.tags);
+
     const id = this.generateUUID();
     const now = new Date().toISOString();
-    const tags = card.tags ?? [];
 
     // Initialiser les paramètres FSRS
     const fsrsParams = fsrs.initializeCard();
@@ -333,10 +357,10 @@ class LearningService {
         id,
         card.deckId,
         card.sectionId || null,
-        card.question,
-        card.answer,
+        sanitizedQuestion,
+        sanitizedAnswer,
         card.image || null,
-        JSON.stringify(tags),
+        JSON.stringify(sanitizedTags),
         card.direction || null,
         fsrsParams.status,
         fsrsParams.stability,
@@ -353,10 +377,10 @@ class LearningService {
       id,
       deckId: card.deckId,
       sectionId: card.sectionId,
-      question: card.question,
-      answer: card.answer,
+      question: sanitizedQuestion,
+      answer: sanitizedAnswer,
       image: card.image,
-      tags,
+      tags: sanitizedTags,
       direction: card.direction,
       status: fsrsParams.status,
       stability: fsrsParams.stability,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
 import learningService from '../services/learningService';
 import { Card } from '../types/Learning';
@@ -28,54 +28,61 @@ export const SessionScreen: React.FC<SessionScreenProps> = ({ navigation }) => {
     loadSessionCards();
   }, []);
 
-  const handleRating = async (rating: 'again' | 'hard' | 'good' | 'easy') => {
-    if (!cards[currentIndex]) return;
+  const handleRating = useCallback(
+    async (rating: 'again' | 'hard' | 'good' | 'easy') => {
+      if (!cards[currentIndex]) return;
 
-    const card = cards[currentIndex];
+      const card = cards[currentIndex];
 
-    // Update stats
-    setSessionStats(prev => ({ ...prev, [rating]: prev[rating] + 1 }));
+      // Update stats
+      setSessionStats(prev => ({ ...prev, [rating]: prev[rating] + 1 }));
 
-    // US: Mettre à jour stabilité S et difficulté D
-    // US: Calculer l'intervalle optimal via FSRS
-    const { newStability, newDifficulty, interval, newStatus } = fsrs.updateParameters(
-      card.stability,
-      card.difficulty,
-      rating,
-      card.interval
-    );
-    const nextDue = fsrs.getNextDueDate(interval);
+      // US: Mettre à jour stabilité S et difficulté D
+      // US: Calculer l'intervalle optimal via FSRS
+      const { newStability, newDifficulty, interval, newStatus } = fsrs.updateParameters(
+        card.stability,
+        card.difficulty,
+        rating,
+        card.interval
+      );
+      const nextDue = fsrs.getNextDueDate(interval);
 
-    await learningService.updateCard(card.id, {
-      stability: newStability,
-      difficulty: newDifficulty,
-      interval,
-      nextDue,
-      status: newStatus,
-    });
+      await learningService.updateCard(card.id, {
+        stability: newStability,
+        difficulty: newDifficulty,
+        interval,
+        nextDue,
+        status: newStatus,
+      });
 
-    // US: Suivre l'historique de review par carte
-    // Create review log
-    await learningService.createReview({
-      cardId: card.id,
-      date: new Date().toISOString(),
-      rating,
-    });
+      // US: Suivre l'historique de review par carte
+      // Create review log
+      await learningService.createReview({
+        cardId: card.id,
+        date: new Date().toISOString(),
+        rating,
+      });
 
-    // Move to next card or end session
-    if (currentIndex < cards.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-      setShowAnswer(false);
-    } else {
-      // End session - navigate to summary
-      const finalStats = {
-        ...sessionStats,
-        [rating]: sessionStats[rating] + 1,
-        totalCards: cards.length,
-      };
-      navigation.navigate('SessionSummary', { stats: finalStats });
-    }
-  };
+      // Move to next card or end session
+      if (currentIndex < cards.length - 1) {
+        setCurrentIndex(currentIndex + 1);
+        setShowAnswer(false);
+      } else {
+        // End session - navigate to summary
+        const finalStats = {
+          ...sessionStats,
+          [rating]: sessionStats[rating] + 1,
+          totalCards: cards.length,
+        };
+        navigation.navigate('SessionSummary', { stats: finalStats });
+      }
+    },
+    [cards, currentIndex, sessionStats, navigation]
+  );
+
+  const handleRevealAnswer = useCallback(() => {
+    setShowAnswer(true);
+  }, []);
 
   if (cards.length === 0) {
     return (
@@ -114,29 +121,37 @@ export const SessionScreen: React.FC<SessionScreenProps> = ({ navigation }) => {
               <Text style={styles.answer} testID="card-answer">
                 {currentCard.answer}
               </Text>
-              <View style={styles.buttons} testID="rating-buttons">
+              <View style={styles.buttons} testID="rating-buttons" accessibilityRole="toolbar">
                 <TouchableOpacity
                   style={[styles.ratingButton, styles.again]}
                   onPress={() => handleRating('again')}
-                  testID="rating-again">
+                  testID="rating-again"
+                  accessibilityLabel="À revoir - Je ne connaissais pas la réponse"
+                  accessibilityRole="button">
                   <Text style={styles.ratingText}>Again</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.ratingButton, styles.hard]}
                   onPress={() => handleRating('hard')}
-                  testID="rating-hard">
+                  testID="rating-hard"
+                  accessibilityLabel="Difficile - J'ai eu du mal à me souvenir"
+                  accessibilityRole="button">
                   <Text style={styles.ratingText}>Hard</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.ratingButton, styles.good]}
                   onPress={() => handleRating('good')}
-                  testID="rating-good">
+                  testID="rating-good"
+                  accessibilityLabel="Bien - Je me suis souvenu correctement"
+                  accessibilityRole="button">
                   <Text style={styles.ratingText}>Good</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.ratingButton, styles.easy]}
                   onPress={() => handleRating('easy')}
-                  testID="rating-easy">
+                  testID="rating-easy"
+                  accessibilityLabel="Facile - C'était très simple"
+                  accessibilityRole="button">
                   <Text style={styles.ratingText}>Easy</Text>
                 </TouchableOpacity>
               </View>
@@ -144,8 +159,10 @@ export const SessionScreen: React.FC<SessionScreenProps> = ({ navigation }) => {
           ) : (
             <TouchableOpacity
               style={styles.revealButton}
-              onPress={() => setShowAnswer(true)}
-              testID="reveal-answer-button">
+              onPress={handleRevealAnswer}
+              testID="reveal-answer-button"
+              accessibilityLabel="Afficher la réponse de la carte"
+              accessibilityRole="button">
               <Text style={styles.revealText}>Afficher la réponse</Text>
             </TouchableOpacity>
           )}
