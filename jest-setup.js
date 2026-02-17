@@ -244,6 +244,55 @@ jest.mock(
   { virtual: true }
 );
 
+// Mock react-i18next - returns French translations so tests see the same strings as before
+jest.mock('react-i18next', () => {
+  const fr = require('./src/i18n/fr.json');
+
+  // Resolve a dotted key like 'common.error' from the nested JSON
+  const resolve = (key) => {
+    const parts = key.split('.');
+    let val = fr;
+    for (const p of parts) {
+      if (val == null || typeof val !== 'object') return key;
+      val = val[p];
+    }
+    return val;
+  };
+
+  const t = (key, opts) => {
+    // Handle plural keys
+    let resolved = resolve(key);
+    if (opts && typeof opts.count === 'number' && opts.count >= 2) {
+      const plural = resolve(key + '_plural');
+      if (typeof plural === 'string') {
+        resolved = plural;
+      }
+    }
+    if (typeof resolved !== 'string') return key;
+    // Interpolate {{var}} placeholders
+    if (opts) {
+      return resolved.replace(/\{\{(\w+)\}\}/g, (_, k) =>
+        opts[k] !== undefined ? String(opts[k]) : `{{${k}}}`
+      );
+    }
+    return resolved;
+  };
+
+  return {
+    useTranslation: () => ({
+      t,
+      i18n: {
+        language: 'fr',
+        changeLanguage: jest.fn().mockResolvedValue(undefined),
+        exists: jest.fn(() => true),
+      },
+    }),
+    initReactI18next: { type: '3rdParty', init: jest.fn() },
+    Trans: ({ children }) => children,
+    I18nextProvider: ({ children }) => children,
+  };
+});
+
 // Global test utilities
 global.setImmediate = global.setImmediate || ((fn, ...args) => setTimeout(fn, 0, ...args));
 

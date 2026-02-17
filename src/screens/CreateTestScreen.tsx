@@ -6,12 +6,13 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { testService } from '../services/testService';
 import { Test } from '../types/Test';
 import { CreateTestScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 interface QuestionFormState {
   id?: string;
@@ -22,6 +23,7 @@ interface QuestionFormState {
 }
 
 export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const deckId = route.params?.deckId;
   const [testName, setTestName] = useState('');
   const [questions, setQuestions] = useState<QuestionFormState[]>([]);
@@ -34,15 +36,12 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
 
   const addQuestion = () => {
     if (!currentQuestion.text.trim()) {
-      Alert.alert('Erreur', 'Veuillez saisir le texte de la question');
+      Alert.alert(t('common.error'), t('test.emptyQuestion'));
       return;
     }
 
     if (currentQuestion.type === 'multiple-choice' && currentQuestion.options.length < 2) {
-      Alert.alert(
-        'Erreur',
-        'Veuillez ajouter au moins 2 options pour une question à choix multiples'
-      );
+      Alert.alert(t('common.error'), t('test.needOptions'));
       return;
     }
 
@@ -75,12 +74,12 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
 
   const saveTest = async () => {
     if (!testName.trim()) {
-      Alert.alert('Erreur', 'Veuillez saisir un nom pour le test');
+      Alert.alert(t('common.error'), t('test.emptyName'));
       return;
     }
 
     if (questions.length === 0) {
-      Alert.alert('Erreur', 'Veuillez ajouter au moins une question');
+      Alert.alert(t('common.error'), t('test.noQuestions'));
       return;
     }
 
@@ -99,11 +98,11 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
         deckId,
         questions: formattedQuestions,
       });
-      Alert.alert('Succès', 'Test créé avec succès', [
+      Alert.alert(t('common.success'), t('test.createSuccess'), [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch {
-      Alert.alert('Erreur', 'Impossible de créer le test');
+      Alert.alert(t('common.error'), t('test.createError'));
     }
   };
 
@@ -111,24 +110,24 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Retour</Text>
+          <Text style={styles.backButtonText}>{'← ' + t('common.back')}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Créer un test</Text>
+        <Text style={styles.title}>{t('test.createTitle')}</Text>
       </View>
 
       <ScrollView style={styles.content}>
         <View style={styles.section}>
-          <Text style={styles.label}>Nom du test</Text>
+          <Text style={styles.label}>{t('test.testName')}</Text>
           <TextInput
             style={styles.input}
             value={testName}
             onChangeText={setTestName}
-            placeholder="Ex: Test de connaissances"
+            placeholder={t('test.testNamePlaceholder')}
           />
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.label}>Questions ({questions.length})</Text>
+          <Text style={styles.label}>{t('test.questions', { count: questions.length })}</Text>
 
           {questions.map((q, index) => (
             <View key={q.id} style={styles.questionItem}>
@@ -138,18 +137,18 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
               <TouchableOpacity
                 style={styles.removeQuestionButton}
                 onPress={() => removeQuestion(index)}>
-                <Text style={styles.removeQuestionText}>Supprimer</Text>
+                <Text style={styles.removeQuestionText}>{t('test.removeQuestion')}</Text>
               </TouchableOpacity>
             </View>
           ))}
 
           <View style={styles.addQuestionContainer}>
-            <Text style={styles.label}>Nouvelle question</Text>
+            <Text style={styles.label}>{t('test.newQuestion')}</Text>
             <TextInput
               style={styles.input}
               value={currentQuestion.text}
               onChangeText={text => setCurrentQuestion({ ...currentQuestion, text })}
-              placeholder="Texte de la question"
+              placeholder={t('test.questionPlaceholder')}
             />
 
             <View style={styles.typeSelector}>
@@ -166,7 +165,7 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
                     styles.typeButtonText,
                     currentQuestion.type === 'text' && styles.typeButtonTextActive,
                   ]}>
-                  Texte
+                  {t('test.typeText')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -182,7 +181,7 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
                     styles.typeButtonText,
                     currentQuestion.type === 'yes-no' && styles.typeButtonTextActive,
                   ]}>
-                  Oui/Non
+                  {t('test.typeYesNo')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -196,14 +195,14 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
                     styles.typeButtonText,
                     currentQuestion.type === 'multiple-choice' && styles.typeButtonTextActive,
                   ]}>
-                  Choix multiples
+                  {t('test.typeMultiple')}
                 </Text>
               </TouchableOpacity>
             </View>
 
             {currentQuestion.type === 'multiple-choice' && (
               <View style={styles.optionsContainer}>
-                <Text style={styles.label}>Options</Text>
+                <Text style={styles.label}>{t('test.options')}</Text>
                 {currentQuestion.options.map((opt, index) => (
                   <View key={index} style={styles.optionItem}>
                     <Text style={styles.optionText}>{opt}</Text>
@@ -219,7 +218,7 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
                     style={[styles.input, styles.optionInput]}
                     value={newOption}
                     onChangeText={setNewOption}
-                    placeholder="Ajouter une option"
+                    placeholder={t('test.addOptionPlaceholder')}
                   />
                   <TouchableOpacity style={styles.addOptionButton} onPress={addOption}>
                     <Text style={styles.addOptionText}>+</Text>
@@ -229,14 +228,14 @@ export const CreateTestScreen: React.FC<CreateTestScreenProps> = ({ navigation, 
             )}
 
             <TouchableOpacity style={styles.addQuestionButton} onPress={addQuestion}>
-              <Text style={styles.addQuestionButtonText}>+ Ajouter la question</Text>
+              <Text style={styles.addQuestionButtonText}>{t('test.addQuestion')}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
 
       <TouchableOpacity style={styles.saveButton} onPress={saveTest}>
-        <Text style={styles.saveButtonText}>Enregistrer le test</Text>
+        <Text style={styles.saveButtonText}>{t('test.saveTest')}</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

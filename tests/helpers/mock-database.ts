@@ -374,6 +374,8 @@ class MockDatabase {
       timeSpent,
       completed,
       createdAt: now,
+      version: 1,
+      isSynced: false,
     };
     this.sessions.set(id, session);
     return session;

@@ -95,6 +95,16 @@ jest.mock('../src/services/learningService', () => ({
       value: 100,
       type: 'cards' as const,
     }),
+    getSessionState: jest.fn().mockResolvedValue(null),
+    clearSessionState: jest.fn().mockResolvedValue(undefined),
+    getCardById: jest.fn().mockResolvedValue(null),
+    saveSessionState: jest.fn().mockResolvedValue(undefined),
+    getDeckQualityScore: jest.fn().mockResolvedValue(75),
+    deleteCard: jest.fn().mockResolvedValue(true),
+    createSection: jest.fn().mockResolvedValue({ id: 'new-section', name: 'New Section', deckId: 'deck-1' }),
+    updateSection: jest.fn().mockResolvedValue(undefined),
+    duplicateCard: jest.fn().mockResolvedValue({ id: 'dup-card', deckId: 'deck-1', question: 'Q', answer: 'A' }),
+    exportCardsToCSV: jest.fn().mockResolvedValue('question,answer\n'),
   },
 }));
 
@@ -122,6 +132,30 @@ jest.mock('../src/services/testService', () => ({
     createTest: jest.fn().mockResolvedValue(null),
     deleteTest: jest.fn().mockResolvedValue(true),
   },
+}));
+
+jest.mock('../src/services/supabaseClient', () => ({
+  isSupabaseConfigured: () => false,
+  getSupabase: () => null,
+}));
+
+jest.mock('../src/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    state: { user: null, session: null, isLoading: false, isAuthenticated: false, isOfflineMode: true },
+    signInWithEmail: jest.fn(),
+    signUpWithEmail: jest.fn(),
+    signOut: jest.fn(),
+    resetPassword: jest.fn(),
+    skipAuth: jest.fn(),
+  }),
+}));
+
+jest.mock('../src/contexts/SyncContext', () => ({
+  useSync: () => ({
+    state: { isSyncing: false, lastSyncAt: null, lastSyncResult: null, pendingChanges: 0 },
+    triggerSync: jest.fn(),
+    fullSync: jest.fn(),
+  }),
 }));
 
 // Mock fsrs

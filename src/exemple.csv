@@ -1,0 +1,19 @@
+question;answer;tags;section;direction
+Qu'est-ce qu'une variable en programmation ?;Un espace de stockage nommé qui contient une valeur pouvant changer au cours de l'exécution du programme;programmation,bases;Fondamentaux;both
+Quelle est la différence entre == et === en JavaScript ?;== compare les valeurs avec conversion de type alors que === compare les valeurs et les types sans conversion;javascript,opérateurs;JavaScript;both
+Qu'est-ce qu'une fonction récursive ?;Une fonction qui s'appelle elle-même jusqu'à atteindre une condition d'arrêt;programmation,fonctions;Fondamentaux;both
+Qu'est-ce que le DOM ?;Le Document Object Model est une interface de programmation qui représente la structure d'un document HTML sous forme d'arbre;web,html;Web;both
+Qu'est-ce qu'une API REST ?;Une architecture de service web qui utilise les méthodes HTTP (GET, POST, PUT, DELETE) pour manipuler des ressources;api,web;Web;both
+Quelle est la complexité temporelle d'une recherche binaire ?;O(log n) car à chaque étape on divise l'espace de recherche par deux;algorithmes,complexité;Algorithmes;both
+Qu'est-ce que le principe DRY ?;Don't Repeat Yourself : éviter la duplication de code en factorisant la logique commune;bonnes-pratiques;Bonnes Pratiques;both
+Qu'est-ce qu'une Promise en JavaScript ?;Un objet représentant la complétion ou l'échec éventuel d'une opération asynchrone;javascript,async;JavaScript;both
+Quelle est la différence entre let et const ?;let permet de déclarer une variable réassignable alors que const déclare une constante qui ne peut pas être réassignée;javascript,variables;JavaScript;both
+Qu'est-ce que le pattern MVC ?;Model-View-Controller : un patron d'architecture qui sépare les données (Model) de l'interface (View) et de la logique de contrôle (Controller);architecture,patterns;Architecture;both
+Qu'est-ce qu'un composant React ?;Une fonction ou classe qui retourne des éléments d'interface utilisateur et peut gérer son propre état;react,composants;React;both
+Qu'est-ce que le state dans React ?;Un objet qui contient les données locales d'un composant et dont la modification déclenche un nouveau rendu;react,state;React;both
+Qu'est-ce que Git ?;Un système de contrôle de version distribué qui permet de suivre les modifications du code source;git,outils;Outils;both
+Qu'est-ce qu'une base de données relationnelle ?;Un système de gestion de données organisé en tables avec des relations entre elles utilisant des clés primaires et étrangères;bdd,sql;Base de données;both
+Qu'est-ce que TypeScript ?;Un sur-ensemble typé de JavaScript qui ajoute le typage statique optionnel et la compilation vers JavaScript;typescript,langages;TypeScript;both
+Qu'est-ce que le Big O notation ?;Une notation mathématique qui décrit la complexité algorithmique en termes de croissance par rapport à la taille des données d'entrée;algorithmes,complexité;Algorithmes;both
+Qu'est-ce que npm ?;Node Package Manager est le gestionnaire de paquets par défaut pour Node.js permettant d'installer et gérer des dépendances;nodejs,outils;Outils;both
+Qu'est-ce que le responsive design ?;Une approche de conception web qui permet aux pages de s'adapter automatiquement à la taille de l'écran de l'utilisateur;css,web;Web;both

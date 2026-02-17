@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dbLogger } from '../utils/logger';
+import { runMigrations } from './migrations';
 
 interface TableRow {
   [key: string]: unknown;
@@ -19,6 +20,10 @@ class Database {
 
     try {
       dbLogger.debug('Initializing database...');
+
+      // Run any pending migrations first
+      await runMigrations();
+
       // Initialize default settings if not exist
       dbLogger.debug('Checking if settings exist...');
       const settingsExists = await this.getFirst('SELECT * FROM settings WHERE id = ?', [
@@ -97,10 +102,12 @@ class Database {
   private async _handleInsert(table: string, sql: string, params: unknown[]): Promise<TableRow> {
     const key = `${DB_PREFIX}${table}`;
     const items = await this._getTableData(key);
+    // Normalize whitespace so the regex works on multi-line SQL
+    const normalizedSql = sql.replace(/\s+/g, ' ');
     const columns =
-      sql
+      normalizedSql
         .match(/\((.*?)\)\s*VALUES/i)?.[1]
-        .split(',')
+        ?.split(',')
         .map(c => c.trim()) || [];
     const values: TableRow = {};
     columns.forEach((col, i) => {

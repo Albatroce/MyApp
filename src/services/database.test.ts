@@ -8,6 +8,11 @@ import database from './database';
 // Mock AsyncStorage
 jest.mock('@react-native-async-storage/async-storage');
 
+// Mock migrations to prevent side effects during database tests
+jest.mock('./migrations', () => ({
+  runMigrations: jest.fn().mockResolvedValue(undefined),
+}));
+
 const mockAsyncStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 
 describe('Database', () => {

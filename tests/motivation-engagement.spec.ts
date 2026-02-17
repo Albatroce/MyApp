@@ -83,6 +83,8 @@ test.describe('Motivation & Engagement Features', () => {
       active: true,
       progress: 0,
       completed: false,
+      version: 1,
+      isSynced: false,
     });
 
     expect(challenge.completed).toBe(false);

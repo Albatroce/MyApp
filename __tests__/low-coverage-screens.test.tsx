@@ -159,12 +159,51 @@ jest.mock('../src/services/learningService', () => ({
     deleteDeck: jest.fn().mockResolvedValue(true),
     deleteCard: jest.fn().mockResolvedValue(true),
     recordSession: jest.fn().mockResolvedValue(undefined),
+    getSessionState: jest.fn().mockResolvedValue(null),
+    clearSessionState: jest.fn().mockResolvedValue(undefined),
+    getCardById: jest.fn().mockResolvedValue(null),
+    saveSessionState: jest.fn().mockResolvedValue(undefined),
+    updateCard: jest.fn().mockResolvedValue(null),
+    createReview: jest.fn().mockResolvedValue(null),
+    saveSettings: jest.fn().mockResolvedValue(undefined),
+    getDeckQualityScore: jest.fn().mockResolvedValue(75),
+    updateDeck: jest.fn().mockResolvedValue({ id: 'deck-1', name: 'Test Deck', description: 'A test deck', tags: [], notificationsEnabled: true }),
+    updateSection: jest.fn().mockResolvedValue(undefined),
+    duplicateCard: jest.fn().mockResolvedValue({ id: 'dup-card', deckId: 'deck-1', question: 'Q', answer: 'A' }),
+    exportCardsToCSV: jest.fn().mockResolvedValue('question,answer\n'),
+    exportFullProfile: jest.fn().mockResolvedValue('{"decks":[],"cards":[],"reviews":[]}'),
+    exportReviewLogsToCSV: jest.fn().mockResolvedValue('date,cardId,rating\n'),
+    createBackup: jest.fn().mockResolvedValue({ success: true, data: '{"decks":[],"cards":[],"reviews":[]}' }),
   },
 }));
 
 // Mock Alert
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: jest.fn(),
+}));
+
+jest.mock('../src/services/supabaseClient', () => ({
+  isSupabaseConfigured: () => false,
+  getSupabase: () => null,
+}));
+
+jest.mock('../src/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    state: { user: null, session: null, isLoading: false, isAuthenticated: false, isOfflineMode: true },
+    signInWithEmail: jest.fn(),
+    signUpWithEmail: jest.fn(),
+    signOut: jest.fn(),
+    resetPassword: jest.fn(),
+    skipAuth: jest.fn(),
+  }),
+}));
+
+jest.mock('../src/contexts/SyncContext', () => ({
+  useSync: () => ({
+    state: { isSyncing: false, lastSyncAt: null, lastSyncResult: null, pendingChanges: 0 },
+    triggerSync: jest.fn(),
+    fullSync: jest.fn(),
+  }),
 }));
 
 describe('ImportCSVScreen', () => {

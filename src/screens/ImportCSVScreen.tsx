@@ -5,22 +5,35 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
 import learningService from '../services/learningService';
 import { Deck } from '../types/Learning';
 import { ImportCSVScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
+
+// E08-T07: Expected app field names
+const EXPECTED_FIELDS = ['question', 'answer', 'tags', 'section', 'direction'] as const;
 
 export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const [csvContent, setCsvContent] = useState('');
   const [decks, setDecks] = useState<Deck[]>([]);
   const [selectedDeckId, setSelectedDeckId] = useState<string>(route?.params?.deckId || '');
   const [importResults, setImportResults] = useState<{ success: number; errors: string[] } | null>(
     null
   );
+  // E08-T07: Encoding warning
+  const [encodingWarning, setEncodingWarning] = useState<string | null>(null);
+  // E08-T08: Column mapping
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
+  const [columnMapping, setColumnMapping] = useState<Record<string, string>>({});
+  const [showMapping, setShowMapping] = useState(false);
 
   const loadDecks = async () => {
     try {
@@ -39,9 +52,37 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // E08-T07: Check for common encoding issues (mojibake)
+  const checkEncoding = (csv: string): string | null => {
+    const mojibakePatterns = [
+      /Ã©/g,
+      /Ã¨/g,
+      /Ã /g,
+      /Ã¢/g,
+      /Ã®/g,
+      /Ã´/g,
+      /Ã»/g,
+      /Ã§/g,
+      /Ã¹/g,
+      /Ã¼/g,
+      /Ã«/g,
+      /Ã¯/g,
+    ];
+    for (const pattern of mojibakePatterns) {
+      if (pattern.test(csv)) {
+        return t('import.encodingWarning');
+      }
+    }
+    return null;
+  };
+
   const parseCSV = (csv: string): Array<Record<string, string>> => {
     const lines = csv.trim().split('\n');
     if (lines.length === 0) return [];
+
+    // E08-T07: Check encoding
+    const warning = checkEncoding(csv);
+    setEncodingWarning(warning);
 
     // Détecter le séparateur (virgule ou point-virgule)
     const firstLine = lines[0];
@@ -49,6 +90,43 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
 
     // Parser la première ligne comme en-têtes
     const headers = lines[0].split(separator).map(h => h.trim().toLowerCase());
+    setCsvHeaders(headers);
+
+    // E08-T08: Check if headers match expected fields
+    const knownHeaders = [
+      'question',
+      'q',
+      'answer',
+      'r',
+      'réponse',
+      'reponse',
+      'tags',
+      'tag',
+      'section',
+      'direction',
+    ];
+    const hasUnknownHeaders = headers.some(h => !knownHeaders.includes(h));
+    const missingRequired =
+      !headers.some(h => ['question', 'q'].includes(h)) ||
+      !headers.some(h => ['answer', 'r', 'réponse', 'reponse'].includes(h));
+
+    if (hasUnknownHeaders || missingRequired) {
+      // Initialize default mapping
+      const defaultMapping: Record<string, string> = {};
+      for (const field of EXPECTED_FIELDS) {
+        const matchingHeader = headers.find(h => {
+          if (field === 'question') return ['question', 'q'].includes(h);
+          if (field === 'answer') return ['answer', 'r', 'réponse', 'reponse'].includes(h);
+          if (field === 'tags') return ['tags', 'tag'].includes(h);
+          return h === field;
+        });
+        defaultMapping[field] = matchingHeader || '';
+      }
+      setColumnMapping(defaultMapping);
+      setShowMapping(true);
+    } else {
+      setShowMapping(false);
+    }
 
     // Parser les lignes de données
     const data: Array<Record<string, string>> = [];
@@ -68,12 +146,12 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
 
   const handleImport = async () => {
     if (!csvContent.trim()) {
-      Alert.alert('Erreur', 'Veuillez coller le contenu CSV');
+      Alert.alert(t('common.error'), t('import.emptyCSV'));
       return;
     }
 
     if (!selectedDeckId) {
-      Alert.alert('Erreur', 'Veuillez sélectionner un deck');
+      Alert.alert(t('common.error'), t('import.noDeck'));
       return;
     }
 
@@ -84,11 +162,9 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
 
       // Limitation à 200 cartes
       if (data.length > 200) {
-        Alert.alert(
-          'Limite dépassée',
-          `Le fichier contient ${data.length} cartes, ce qui dépasse la limite de 200 cartes par import.\n\nPour éviter les problèmes de performance, veuillez diviser votre fichier en plusieurs lots de 200 cartes maximum.\n\nSuggestion : Importez les 200 premières lignes, puis les suivantes dans un deuxième import.`,
-          [{ text: 'OK' }]
-        );
+        Alert.alert(t('common.error'), t('import.limitExceeded', { count: data.length }), [
+          { text: 'OK' },
+        ]);
         return;
       }
 
@@ -96,19 +172,37 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
         const row = data[i];
         const lineNumber = i + 2; // +2 car ligne 1 = en-têtes, et index commence à 0
 
-        // Mapping des colonnes (flexible)
-        const question = row.question || row.q || row.question || '';
-        const answer = row.answer || row.r || row['réponse'] || row.reponse || '';
-        const tags = (row.tags || row.tag || row.tag || '')
+        // E08-T08: Use column mapping if active, else use default flexible mapping
+        let question: string;
+        let answer: string;
+        let rawTags: string;
+        let sectionName: string;
+        let direction: string;
+
+        if (showMapping && Object.values(columnMapping).some(v => v)) {
+          question = columnMapping.question ? row[columnMapping.question] || '' : '';
+          answer = columnMapping.answer ? row[columnMapping.answer] || '' : '';
+          rawTags = columnMapping.tags ? row[columnMapping.tags] || '' : '';
+          sectionName = columnMapping.section ? row[columnMapping.section] || '' : '';
+          direction = columnMapping.direction
+            ? (row[columnMapping.direction] || 'both').toLowerCase()
+            : 'both';
+        } else {
+          question = row.question || row.q || '';
+          answer = row.answer || row.r || row['réponse'] || row.reponse || '';
+          rawTags = row.tags || row.tag || '';
+          sectionName = row.section || '';
+          direction = (row.direction || 'both').toLowerCase();
+        }
+
+        const tags = rawTags
           .split(',')
-          .map(t => t.trim())
-          .filter(t => t);
-        const sectionName = row.section || row.section || '';
-        const direction = (row.direction || row.direction || 'both').toLowerCase();
+          .map(tagStr => tagStr.trim())
+          .filter(tagStr => tagStr);
 
         // Validation
         if (!question.trim() || !answer.trim()) {
-          errors.push(`Ligne ${lineNumber}: Question ou réponse manquante`);
+          errors.push(t('import.lineError', { line: lineNumber }));
           continue;
         }
 
@@ -141,23 +235,23 @@ export const ImportCSVScreen: React.FC<ImportCSVScreenProps> = ({ navigation, ro
 
           successCount++;
         } catch {
-          errors.push(`Ligne ${lineNumber}: Erreur lors de la création`);
+          errors.push(t('import.lineCreateError', { line: lineNumber }));
         }
       }
 
       setImportResults({ success: successCount, errors });
 
       if (errors.length === 0) {
-        Alert.alert('Succès', `${successCount} carte(s) importée(s) avec succès`);
+        Alert.alert(t('import.importSuccess'), t('import.importedCards', { count: successCount }));
         navigation.goBack();
       } else {
         Alert.alert(
-          'Import terminé',
-          `${successCount} carte(s) importée(s), ${errors.length} erreur(s)`
+          t('import.importComplete'),
+          t('import.importCompleteDetail', { success: successCount, errors: errors.length })
         );
       }
     } catch {
-      Alert.alert('Erreur', 'Impossible de parser le fichier CSV');
+      Alert.alert(t('common.error'), t('import.parseError'));
     }
   };
 
@@ -166,88 +260,148 @@ Qu'est-ce que React?,Une bibliothèque JavaScript pour créer des interfaces uti
 Qu'est-ce que TypeScript?,Un sur-ensemble typé de JavaScript,typescript,javascript,both`;
 
   return (
-    <SafeAreaView style={styles.container} testID="import-csv-screen">
-      <ScrollView style={styles.scrollView}>
-        <View style={styles.content}>
-          <Text style={styles.title}>Importer des Cartes (CSV)</Text>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        testID="import-csv-screen"
+        style={styles.keyboardAvoid}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.content}>
+            <Text style={styles.title}>{t('import.title')}</Text>
 
-          <Text style={styles.helpText} testID="csv-format-help">
-            Format CSV attendu: question, answer, tags (séparés par virgules), section (optionnel),
-            direction (recto/verso/both)
-          </Text>
+            <Text style={styles.helpText} testID="csv-format-help">
+              {t('import.formatHelp')}
+            </Text>
 
-          <View style={styles.pickerContainer}>
-            <Text style={styles.pickerLabel}>Deck de destination *</Text>
-            <View style={styles.pickerWrapper}>
-              <Picker
-                selectedValue={selectedDeckId}
-                onValueChange={(itemValue: string) => setSelectedDeckId(itemValue)}
-                style={styles.picker}>
-                {decks.map(deck => (
-                  <Picker.Item key={deck.id} label={deck.name} value={deck.id} />
-                ))}
-              </Picker>
-            </View>
-          </View>
-
-          <Text style={styles.label}>Contenu CSV *</Text>
-          <TextInput
-            style={[styles.input, styles.textArea]}
-            placeholder="Collez ici le contenu de votre fichier CSV..."
-            value={csvContent}
-            onChangeText={setCsvContent}
-            multiline
-            numberOfLines={10}
-            testID="csv-input"
-          />
-
-          <TouchableOpacity
-            style={styles.templateButton}
-            onPress={() => setCsvContent(csvTemplate)}>
-            <Text style={styles.templateButtonText}>Charger un exemple</Text>
-          </TouchableOpacity>
-
-          {importResults && (
-            <View style={styles.resultsContainer} testID="import-results">
-              <Text style={styles.resultsTitle}>Résultats de l'import:</Text>
-              <Text style={styles.resultsText}>✓ {importResults.success} carte(s) importée(s)</Text>
-              {importResults.errors.length > 0 && (
-                <View style={styles.errorsContainer}>
-                  <Text style={styles.errorsTitle}>Erreurs:</Text>
-                  {importResults.errors.slice(0, 10).map((error, index) => (
-                    <Text key={index} style={styles.errorText}>
-                      {error}
-                    </Text>
+            <View style={styles.pickerContainer}>
+              <Text style={styles.pickerLabel}>{t('import.deckLabel')}</Text>
+              <View style={styles.pickerWrapper}>
+                <Picker
+                  selectedValue={selectedDeckId}
+                  onValueChange={(itemValue: string) => setSelectedDeckId(itemValue)}
+                  style={styles.picker}>
+                  {decks.map(deck => (
+                    <Picker.Item key={deck.id} label={deck.name} value={deck.id} />
                   ))}
-                  {importResults.errors.length > 10 && (
-                    <Text style={styles.moreErrors}>
-                      ... et {importResults.errors.length - 10} autre(s) erreur(s)
-                    </Text>
-                  )}
-                </View>
-              )}
+                </Picker>
+              </View>
             </View>
-          )}
 
-          <TouchableOpacity
-            style={[
-              styles.button,
-              (!csvContent.trim() || !selectedDeckId) && styles.buttonDisabled,
-            ]}
-            onPress={handleImport}
-            disabled={!csvContent.trim() || !selectedDeckId}
-            testID="import-button">
-            <Text style={styles.buttonText}>Importer</Text>
-          </TouchableOpacity>
+            <Text style={styles.label}>{t('import.contentLabel')}</Text>
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder={t('import.placeholder')}
+              value={csvContent}
+              onChangeText={text => {
+                setCsvContent(text);
+                // E08-T07 & T08: Parse headers on content change for encoding/mapping detection
+                if (text.trim()) {
+                  parseCSV(text);
+                } else {
+                  setEncodingWarning(null);
+                  setShowMapping(false);
+                  setCsvHeaders([]);
+                }
+              }}
+              multiline
+              numberOfLines={10}
+              testID="csv-input"
+            />
 
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => navigation.goBack()}
-            testID="cancel-button">
-            <Text style={styles.cancelText}>Annuler</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+            <TouchableOpacity
+              style={styles.templateButton}
+              onPress={() => setCsvContent(csvTemplate)}>
+              <Text style={styles.templateButtonText}>{t('import.loadExample')}</Text>
+            </TouchableOpacity>
+
+            {/* E08-T07: Encoding warning */}
+            {encodingWarning && (
+              <View style={styles.warningContainer} testID="encoding-warning">
+                <Text style={styles.warningText}>{encodingWarning}</Text>
+              </View>
+            )}
+
+            {/* E08-T08: Column mapping UI */}
+            {showMapping && csvHeaders.length > 0 && (
+              <View style={styles.mappingContainer} testID="column-mapping">
+                <Text style={styles.mappingTitle}>{t('import.columnMapping')}</Text>
+                <Text style={styles.mappingHelp}>{t('import.columnMappingHelp')}</Text>
+                {EXPECTED_FIELDS.map(field => (
+                  <View key={field} style={styles.mappingRow}>
+                    <Text style={styles.mappingLabel}>
+                      {field === 'question'
+                        ? t('import.mappingQuestion')
+                        : field === 'answer'
+                        ? t('import.mappingAnswer')
+                        : field === 'tags'
+                        ? t('import.mappingTags')
+                        : field === 'section'
+                        ? t('import.mappingSection')
+                        : t('import.mappingDirection')}
+                    </Text>
+                    <View style={styles.mappingPickerWrapper}>
+                      <Picker
+                        selectedValue={columnMapping[field] || ''}
+                        onValueChange={(value: string) =>
+                          setColumnMapping(prev => ({ ...prev, [field]: value }))
+                        }
+                        style={styles.mappingPicker}>
+                        <Picker.Item label={t('import.notMapped')} value="" />
+                        {csvHeaders.map(header => (
+                          <Picker.Item key={header} label={header} value={header} />
+                        ))}
+                      </Picker>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {importResults && (
+              <View style={styles.resultsContainer} testID="import-results">
+                <Text style={styles.resultsTitle}>{t('import.resultsTitle')}</Text>
+                <Text style={styles.resultsText}>
+                  {t('import.importedCount', { count: importResults.success })}
+                </Text>
+                {importResults.errors.length > 0 && (
+                  <View style={styles.errorsContainer}>
+                    <Text style={styles.errorsTitle}>{t('import.errorsTitle')}</Text>
+                    {importResults.errors.slice(0, 10).map((error, index) => (
+                      <Text key={index} style={styles.errorText}>
+                        {error}
+                      </Text>
+                    ))}
+                    {importResults.errors.length > 10 && (
+                      <Text style={styles.moreErrors}>
+                        {t('import.moreErrors', { count: importResults.errors.length - 10 })}
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </View>
+            )}
+
+            <TouchableOpacity
+              style={[
+                styles.button,
+                (!csvContent.trim() || !selectedDeckId) && styles.buttonDisabled,
+              ]}
+              onPress={handleImport}
+              disabled={!csvContent.trim() || !selectedDeckId}
+              testID="import-button">
+              <Text style={styles.buttonText}>{t('import.importButton')}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => navigation.goBack()}
+              testID="cancel-button">
+              <Text style={styles.cancelText}>{t('common.cancel')}</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -256,6 +410,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  keyboardAvoid: {
+    flex: 1,
   },
   scrollView: {
     flex: 1,
@@ -405,5 +562,62 @@ const styles = StyleSheet.create({
   cancelText: {
     color: '#007AFF',
     fontSize: 16,
+  },
+  // E08-T07: Encoding warning styles
+  warningContainer: {
+    backgroundColor: '#fff3e0',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 15,
+    borderLeftWidth: 3,
+    borderLeftColor: '#ff9500',
+  },
+  warningText: {
+    fontSize: 13,
+    color: '#e65100',
+  },
+  // E08-T08: Column mapping styles
+  mappingContainer: {
+    backgroundColor: '#fff',
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  mappingTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 6,
+  },
+  mappingHelp: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 12,
+  },
+  mappingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  mappingLabel: {
+    width: 90,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#333',
+  },
+  mappingPickerWrapper: {
+    flex: 1,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  mappingPicker: {
+    height: 40,
   },
 });

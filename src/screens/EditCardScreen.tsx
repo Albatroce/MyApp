@@ -5,18 +5,22 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
 import learningService from '../services/learningService';
 import { Card, Section } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
 import { EditCardScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, route }) => {
   const { cardId } = route.params;
+  const { t } = useTranslation();
   const [card, setCard] = useState<Card | null>(null);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
@@ -44,7 +48,7 @@ export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, rout
         setDirection(cardData.direction || 'both');
       }
     } catch {
-      Alert.alert('Erreur', 'Impossible de charger la carte');
+      Alert.alert(t('common.error'), t('card.loadError'));
       navigation.goBack();
     } finally {
       setLoading(false);
@@ -125,7 +129,7 @@ export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, rout
 
   const handleUpdateCard = async () => {
     if (!question.trim() || !answer.trim()) {
-      Alert.alert('Erreur', 'Veuillez saisir la question et la réponse');
+      Alert.alert(t('common.error'), t('card.emptyFields'));
       return;
     }
 
@@ -147,22 +151,22 @@ export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, rout
         sectionId: selectedSectionId || undefined,
         direction,
       });
-      Alert.alert('Succès', 'Carte mise à jour avec succès');
+      Alert.alert(t('common.success'), t('card.updateSuccess'));
       navigation.goBack();
     } catch {
-      Alert.alert('Erreur', 'Impossible de mettre à jour la carte');
+      Alert.alert(t('common.error'), t('card.updateError'));
     }
   };
 
   const handleDeleteCard = () => {
-    Alert.alert('Supprimer la carte', 'Êtes-vous sûr de vouloir supprimer cette carte ?', [
-      { text: 'Annuler', style: 'cancel' },
+    Alert.alert(t('card.deleteTitle'), t('card.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           await learningService.deleteCard(cardId);
-          Alert.alert('Succès', 'Carte supprimée');
+          Alert.alert(t('common.success'), t('card.deleteSuccess'));
           navigation.goBack();
         },
       },
@@ -173,7 +177,7 @@ export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, rout
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.title}>Chargement...</Text>
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -183,160 +187,177 @@ export const EditCardScreen: React.FC<EditCardScreenProps> = ({ navigation, rout
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView}>
-        <View style={styles.content}>
-          <Text style={styles.title}>Modifier la Carte</Text>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoid}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+        <ScrollView style={styles.scrollView}>
+          <View style={styles.content}>
+            <Text style={styles.title}>{t('card.editTitle')}</Text>
 
-          <Text style={styles.label}>Question *</Text>
-          <TextInput
-            style={[styles.input, styles.textArea]}
-            placeholder="Question"
-            value={question}
-            onChangeText={setQuestion}
-            multiline
-            numberOfLines={3}
-          />
+            <Text style={styles.label}>{t('card.questionLabel')}</Text>
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder={t('card.questionPlaceholder')}
+              value={question}
+              onChangeText={setQuestion}
+              multiline
+              numberOfLines={3}
+            />
 
-          <Text style={styles.label}>URL Image Question (optionnel)</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="https://..."
-            value={imageQuestion}
-            onChangeText={setImageQuestion}
-            keyboardType="url"
-          />
+            <Text style={styles.label}>{t('card.imageQuestionLabel')}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="https://..."
+              value={imageQuestion}
+              onChangeText={setImageQuestion}
+              keyboardType="url"
+            />
 
-          <Text style={styles.label}>Réponse *</Text>
-          <TextInput
-            style={[styles.input, styles.textArea]}
-            placeholder="Réponse"
-            value={answer}
-            onChangeText={setAnswer}
-            multiline
-            numberOfLines={3}
-          />
+            <Text style={styles.label}>{t('card.answerLabel')}</Text>
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder={t('card.answerPlaceholder')}
+              value={answer}
+              onChangeText={setAnswer}
+              multiline
+              numberOfLines={3}
+            />
 
-          <Text style={styles.label}>URL Image Réponse (optionnel)</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="https://..."
-            value={imageAnswer}
-            onChangeText={setImageAnswer}
-            keyboardType="url"
-          />
+            <Text style={styles.label}>{t('card.imageAnswerLabel')}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="https://..."
+              value={imageAnswer}
+              onChangeText={setImageAnswer}
+              keyboardType="url"
+            />
 
-          <Text style={styles.label}>Direction de test</Text>
-          <View style={styles.directionContainer}>
+            <Text style={styles.label}>{t('card.directionLabel')}</Text>
+            <View style={styles.directionContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.directionButton,
+                  direction === 'recto' && styles.directionButtonActive,
+                ]}
+                onPress={() => setDirection('recto')}>
+                <Text
+                  style={[
+                    styles.directionText,
+                    direction === 'recto' && styles.directionTextActive,
+                  ]}>
+                  {t('card.direction.recto')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.directionButton,
+                  direction === 'verso' && styles.directionButtonActive,
+                ]}
+                onPress={() => setDirection('verso')}>
+                <Text
+                  style={[
+                    styles.directionText,
+                    direction === 'verso' && styles.directionTextActive,
+                  ]}>
+                  {t('card.direction.verso')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.directionButton,
+                  direction === 'both' && styles.directionButtonActive,
+                ]}
+                onPress={() => setDirection('both')}>
+                <Text
+                  style={[
+                    styles.directionText,
+                    direction === 'both' && styles.directionTextActive,
+                  ]}>
+                  {t('card.direction.both')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.label}>{t('card.tagsLabel')}</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={t('card.tagsPlaceholder')}
+              value={tagInput}
+              onChangeText={handleTagInputChange}
+              onSubmitEditing={() => {
+                if (tagInput.trim()) {
+                  addTag(tagInput.trim());
+                }
+              }}
+            />
+
+            {suggestedTags.length > 0 && (
+              <View style={styles.suggestionsContainer}>
+                <Text style={styles.suggestionsLabel}>{t('card.suggestions')}</Text>
+                <View style={styles.suggestionsRow}>
+                  {suggestedTags.map(tag => (
+                    <TouchableOpacity
+                      key={tag}
+                      style={styles.suggestionTag}
+                      onPress={() => addTag(tag)}>
+                      <Text style={styles.suggestionText}>{tag}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {selectedTags.length > 0 && (
+              <View style={styles.tagsContainer}>
+                <Text style={styles.tagsLabel}>{t('card.selectedTags')}</Text>
+                <View style={styles.tagsRow}>
+                  {selectedTags.map(tag => (
+                    <View key={tag} style={styles.tagBadge}>
+                      <Text style={styles.tagText}>{tag}</Text>
+                      <TouchableOpacity onPress={() => removeTag(tag)}>
+                        <Text style={styles.tagRemove}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {card && sections.length > 0 && (
+              <View style={styles.pickerContainer}>
+                <Text style={styles.pickerLabel}>{t('card.section')}</Text>
+                <View style={styles.pickerWrapper}>
+                  <Picker
+                    selectedValue={selectedSectionId}
+                    onValueChange={(itemValue: string) => setSelectedSectionId(itemValue)}
+                    style={styles.picker}>
+                    <Picker.Item label={t('card.noSection')} value="" />
+                    {sections.map(section => (
+                      <Picker.Item key={section.id} label={section.name} value={section.id} />
+                    ))}
+                  </Picker>
+                </View>
+              </View>
+            )}
+
             <TouchableOpacity
-              style={[
-                styles.directionButton,
-                direction === 'recto' && styles.directionButtonActive,
-              ]}
-              onPress={() => setDirection('recto')}>
-              <Text
-                style={[styles.directionText, direction === 'recto' && styles.directionTextActive]}>
-                Test recto
-              </Text>
+              style={[styles.button, !isValid && styles.buttonDisabled]}
+              onPress={handleUpdateCard}
+              disabled={!isValid}>
+              <Text style={styles.buttonText}>{t('card.updateButton')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.directionButton,
-                direction === 'verso' && styles.directionButtonActive,
-              ]}
-              onPress={() => setDirection('verso')}>
-              <Text
-                style={[styles.directionText, direction === 'verso' && styles.directionTextActive]}>
-                Test verso
-              </Text>
+
+            <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteCard}>
+              <Text style={styles.deleteButtonText}>{t('card.deleteButton')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.directionButton, direction === 'both' && styles.directionButtonActive]}
-              onPress={() => setDirection('both')}>
-              <Text
-                style={[styles.directionText, direction === 'both' && styles.directionTextActive]}>
-                Test les deux
-              </Text>
+
+            <TouchableOpacity style={styles.cancelButton} onPress={() => navigation.goBack()}>
+              <Text style={styles.cancelText}>{t('common.cancel')}</Text>
             </TouchableOpacity>
           </View>
-
-          <Text style={styles.label}>Tags</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Saisir un tag et appuyer sur Entrée ou virgule"
-            value={tagInput}
-            onChangeText={handleTagInputChange}
-            onSubmitEditing={() => {
-              if (tagInput.trim()) {
-                addTag(tagInput.trim());
-              }
-            }}
-          />
-
-          {suggestedTags.length > 0 && (
-            <View style={styles.suggestionsContainer}>
-              <Text style={styles.suggestionsLabel}>Suggestions:</Text>
-              <View style={styles.suggestionsRow}>
-                {suggestedTags.map(tag => (
-                  <TouchableOpacity
-                    key={tag}
-                    style={styles.suggestionTag}
-                    onPress={() => addTag(tag)}>
-                    <Text style={styles.suggestionText}>{tag}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {selectedTags.length > 0 && (
-            <View style={styles.tagsContainer}>
-              <Text style={styles.tagsLabel}>Tags sélectionnés:</Text>
-              <View style={styles.tagsRow}>
-                {selectedTags.map(tag => (
-                  <View key={tag} style={styles.tagBadge}>
-                    <Text style={styles.tagText}>{tag}</Text>
-                    <TouchableOpacity onPress={() => removeTag(tag)}>
-                      <Text style={styles.tagRemove}>×</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {card && sections.length > 0 && (
-            <View style={styles.pickerContainer}>
-              <Text style={styles.pickerLabel}>Section</Text>
-              <View style={styles.pickerWrapper}>
-                <Picker
-                  selectedValue={selectedSectionId}
-                  onValueChange={(itemValue: string) => setSelectedSectionId(itemValue)}
-                  style={styles.picker}>
-                  <Picker.Item label="Aucune section" value="" />
-                  {sections.map(section => (
-                    <Picker.Item key={section.id} label={section.name} value={section.id} />
-                  ))}
-                </Picker>
-              </View>
-            </View>
-          )}
-
-          <TouchableOpacity
-            style={[styles.button, !isValid && styles.buttonDisabled]}
-            onPress={handleUpdateCard}
-            disabled={!isValid}>
-            <Text style={styles.buttonText}>Mettre à Jour</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteCard}>
-            <Text style={styles.deleteButtonText}>Supprimer la Carte</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.cancelButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.cancelText}>Annuler</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -345,6 +366,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  keyboardAvoid: {
+    flex: 1,
   },
   scrollView: {
     flex: 1,

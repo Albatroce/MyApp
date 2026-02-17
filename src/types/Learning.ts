@@ -1,5 +1,6 @@
 export interface Deck {
   id: string; // UUID
+  userId?: string; // Owner user ID for cloud sync
   name: string;
   description?: string;
   tags: string[];
@@ -9,20 +10,25 @@ export interface Deck {
   version: number; // for versioning
   isSynced: boolean; // for future sync
   lastSyncedAt?: string; // ISO timestamp
+  deletedAt?: string; // Soft delete for sync
 }
 
 export interface Section {
   id: string; // UUID
+  userId?: string;
   deckId: string;
   name: string;
+  order?: number; // For section reordering
   createdAt: string; // ISO timestamp
   version: number;
   isSynced: boolean;
   lastSyncedAt?: string;
+  deletedAt?: string;
 }
 
 export interface Card {
   id: string; // UUID
+  userId?: string;
   deckId: string;
   sectionId?: string;
   question: string;
@@ -40,14 +46,17 @@ export interface Card {
   version: number;
   isSynced: boolean;
   lastSyncedAt?: string;
+  deletedAt?: string;
 }
 
 export interface Review {
   id: string; // UUID
+  userId?: string;
   cardId: string;
   date: string; // ISO
   rating: 'again' | 'hard' | 'good' | 'easy';
   confidence?: 'low' | 'medium' | 'high';
+  notes?: string; // Optional note after review (e.g., after failure)
   timeSpent?: number; // seconds
   version: number;
   isSynced: boolean;
@@ -80,6 +89,8 @@ export interface Settings {
   notificationTime?: string; // Heure de notification (HH:mm)
   notificationSettings?: NotificationSettings; // Configuration détaillée des notifications
   theme?: 'light' | 'dark' | 'auto'; // Thème de l'application
+  timeboxDuration?: number; // Durée de la session timeboxée en minutes (défaut 10)
+  language?: string; // Langue de l'application (fr, en)
   version: number;
   isSynced: boolean;
   lastSyncedAt?: string;
@@ -87,15 +98,21 @@ export interface Settings {
 
 export interface Session {
   id: string; // UUID
+  userId?: string;
   date: string; // ISO date (YYYY-MM-DD)
   cardsReviewed: number;
   timeSpent: number; // seconds
   completed: boolean; // Session complète avec au moins X cartes
   createdAt: string; // ISO timestamp
+  version: number;
+  isSynced: boolean;
+  lastSyncedAt?: string;
+  deletedAt?: string;
 }
 
 export interface Challenge {
   id: string; // UUID
+  userId?: string;
   type: 'streak' | 'cards' | 'time'; // Type de défi
   target: number; // Objectif du défi
   description: string;
@@ -104,6 +121,10 @@ export interface Challenge {
   completed: boolean;
   completedAt?: string; // ISO timestamp
   createdAt: string; // ISO timestamp
+  version: number;
+  isSynced: boolean;
+  lastSyncedAt?: string;
+  deletedAt?: string;
 }
 
 export interface EngagementStats {

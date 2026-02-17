@@ -17,7 +17,22 @@
       "Bash(npm update:*)",
       "Bash(npx tsc:*)",
       "Bash(wc:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: Complete project setup with comprehensive testing and CI/CD\n\nMajor additions:\n- Complete source code for React Native flashcard learning app\n- Full test suite with 678 tests and 87% line coverage\n- CI/CD pipeline with quality checks, coverage thresholds, security audits\n- Comprehensive documentation \\(CLAUDE.md, docs/, AUDIT_REPORT.md\\)\n- E2E test suite with Detox for all major user flows\n- ESLint, Prettier, Husky pre-commit hooks configuration\n- FSRS spaced repetition algorithm implementation \\(100% coverage\\)\n\nKey components:\n- 15 screen components \\(Home, Session, Settings, etc.\\)\n- learningService for business logic \\(98% coverage\\)\n- database abstraction over AsyncStorage\n- scheduler for FSRS algorithm calculations\n\nQuality gates all pass:\n- Lint: 0 errors, 12 warnings\n- Type check: Pass\n- Test coverage: 86.5% statements, 87.2% lines\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfix: Critical audit fixes - ErrorBoundary, database SQL, and data integrity\n\n- Add ErrorBoundary component to prevent app crashes from render errors\n- Enhance database.ts SQL parsing with ORDER BY, LIMIT, DISTINCT support\n- Fix duplicateCard\\(\\) missing direction field \\(data loss bug\\)\n- Fix N+1 query in exportCardsToCSV\\(\\) for better performance\n- Replace console.log with uiLogger in App.tsx\n- Add comprehensive tests for new functionality\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: Add proper navigation type definitions replacing ''any'' types\n\n- Create centralized navigation types in src/navigation/types.ts\n- Replace ''navigation: any'' with proper NativeStackScreenProps in all 15 screens\n- Update all test files to pass route prop alongside navigation\n- Add timeSpent to SessionSummary params type\n- Make CreateTest params optional for screens that don''t require deckId\n\nThis improves type safety and IDE support for navigation throughout the app.\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git commit:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "Bash(gh auth:*)",
+      "Bash(npx jest:*)",
+      "Bash(npx eslint:*)",
+      "Bash(node -e:*)",
+      "Bash(npm ls:*)",
+      "Bash(npx react-native run-android:*)",
+      "Bash(./gradlew.bat app:installDebug:*)",
+      "Bash(git reset:*)",
+      "Bash(npx cross-env:*)"
     ]
   }
 }

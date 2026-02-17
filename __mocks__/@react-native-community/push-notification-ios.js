@@ -1,0 +1,20 @@
+// Mock for @react-native-community/push-notification-ios in Jest
+module.exports = {
+  addEventListener: jest.fn(),
+  requestPermissions: jest.fn(() => Promise.resolve({ alert: true, badge: true, sound: true })),
+  checkPermissions: jest.fn((callback) => callback({ alert: true, badge: true, sound: true })),
+  getInitialNotification: jest.fn(() => Promise.resolve(null)),
+  presentLocalNotification: jest.fn(),
+  scheduleLocalNotification: jest.fn(),
+  cancelAllLocalNotifications: jest.fn(),
+  cancelLocalNotifications: jest.fn(),
+  removeAllDeliveredNotifications: jest.fn(),
+  getDeliveredNotifications: jest.fn((callback) => callback([])),
+  getScheduledLocalNotifications: jest.fn((callback) => callback([])),
+  setApplicationIconBadgeNumber: jest.fn(),
+  getApplicationIconBadgeNumber: jest.fn((callback) => callback(0)),
+  removeEventListener: jest.fn(),
+  addNotificationRequest: jest.fn(),
+  removePendingNotificationRequests: jest.fn(),
+  removeAllPendingNotificationRequests: jest.fn(),
+};

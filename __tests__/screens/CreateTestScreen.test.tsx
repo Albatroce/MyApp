@@ -146,7 +146,7 @@ describe('CreateTestScreen', () => {
 
     expect(Alert.alert).toHaveBeenCalledWith(
       'Erreur',
-      'Veuillez ajouter au moins 2 options pour une question à choix multiples'
+      'Les questions à choix multiples doivent avoir au moins 2 options'
     );
   });
 

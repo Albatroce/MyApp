@@ -4,28 +4,37 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Switch,
   TextInput,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import learningService from '../services/learningService';
 import { Settings, NotificationSettings } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
 import { SettingsScreenProps } from '../navigation/types';
+import { useAuth } from '../contexts/AuthContext';
+import { useSync } from '../contexts/SyncContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
-const DAYS = [
-  { value: 0, label: 'Dimanche', short: 'Dim' },
-  { value: 1, label: 'Lundi', short: 'Lun' },
-  { value: 2, label: 'Mardi', short: 'Mar' },
-  { value: 3, label: 'Mercredi', short: 'Mer' },
-  { value: 4, label: 'Jeudi', short: 'Jeu' },
-  { value: 5, label: 'Vendredi', short: 'Ven' },
-  { value: 6, label: 'Samedi', short: 'Sam' },
+const DAY_KEYS = [
+  { value: 0, labelKey: 'settings.days.sunday', shortKey: 'settings.days.sunShort' },
+  { value: 1, labelKey: 'settings.days.monday', shortKey: 'settings.days.monShort' },
+  { value: 2, labelKey: 'settings.days.tuesday', shortKey: 'settings.days.tueShort' },
+  { value: 3, labelKey: 'settings.days.wednesday', shortKey: 'settings.days.wedShort' },
+  { value: 4, labelKey: 'settings.days.thursday', shortKey: 'settings.days.thuShort' },
+  { value: 5, labelKey: 'settings.days.friday', shortKey: 'settings.days.friShort' },
+  { value: 6, labelKey: 'settings.days.saturday', shortKey: 'settings.days.satShort' },
 ];
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
+  const { t, i18n } = useTranslation();
+  const { state: authState, signOut } = useAuth();
+  const { state: syncState, triggerSync } = useSync();
+  const { setThemeSetting } = useTheme();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [maxReviews, setMaxReviews] = useState<string>('20');
   const [maxNew, setMaxNew] = useState<string>('10');
@@ -33,6 +42,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
   const [weeklyGoalValue, setWeeklyGoalValue] = useState<string>('50');
   const [activeDays, setActiveDays] = useState<number[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark' | 'auto'>('light');
+  const [timeboxDuration, setTimeboxDuration] = useState<string>('10');
+  const [language, setLanguage] = useState<string>(i18n.language || 'fr');
+  const [notificationTime, setNotificationTime] = useState<string>('');
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettings | null>(
     null
   );
@@ -50,6 +62,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     setWeeklyGoalValue((currentSettings.weeklyGoalValue || 50).toString());
     setActiveDays(currentSettings.activeDays || [1, 2, 3, 4, 5, 6, 0]);
     setTheme(currentSettings.theme || 'light');
+    setTimeboxDuration((currentSettings.timeboxDuration || 10).toString());
+    setNotificationTime(currentSettings.notificationTime || '');
+    setLanguage(currentSettings.language || 'fr');
 
     // Initialiser les paramètres de notifications avec valeurs par défaut si nécessaire
     const defaultNotificationSettings: NotificationSettings = {
@@ -67,18 +82,24 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     const maxNewNum = parseInt(maxNew, 10);
 
     if (isNaN(maxReviewsNum) || maxReviewsNum < 1) {
-      Alert.alert('Erreur', 'Le nombre maximum de révisions doit être au moins 1');
+      Alert.alert(t('common.error'), t('settings.errorMaxReviews'));
       return;
     }
 
     if (isNaN(maxNewNum) || maxNewNum < 0) {
-      Alert.alert('Erreur', 'Le nombre maximum de nouvelles cartes doit être au moins 0');
+      Alert.alert(t('common.error'), t('settings.errorMaxNew'));
       return;
     }
 
     const weeklyGoalValueNum = parseInt(weeklyGoalValue, 10);
     if (isNaN(weeklyGoalValueNum) || weeklyGoalValueNum < 1) {
-      Alert.alert('Erreur', "L'objectif hebdomadaire doit être au moins 1");
+      Alert.alert(t('common.error'), t('settings.errorWeeklyGoal'));
+      return;
+    }
+
+    const timeboxDurationNum = parseInt(timeboxDuration, 10);
+    if (isNaN(timeboxDurationNum) || timeboxDurationNum < 1 || timeboxDurationNum > 120) {
+      Alert.alert(t('common.error'), t('settings.errorTimeboxDuration'));
       return;
     }
 
@@ -91,11 +112,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
       weeklyGoalValue: weeklyGoalValueNum,
       activeDays,
       theme,
+      timeboxDuration: timeboxDurationNum,
+      notificationTime: notificationTime || undefined,
       notificationSettings: notificationSettings || undefined,
     };
 
     await learningService.saveSettings(updatedSettings);
-    Alert.alert('Succès', 'Paramètres enregistrés avec succès');
+    Alert.alert(t('common.success'), t('settings.saveSuccess'));
     navigation.goBack();
   };
 
@@ -125,9 +148,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
   const changeTheme = async (newTheme: 'light' | 'dark' | 'auto') => {
     if (!settings) return;
     setTheme(newTheme);
+    setThemeSetting(newTheme);
     await learningService.saveSettings({ theme: newTheme });
-    // Note: L'application du thème nécessiterait un contexte de thème global
-    // Pour l'instant, on sauvegarde juste la préférence
+  };
+
+  const changeLanguage = async (lng: string) => {
+    setLanguage(lng);
+    await i18n.changeLanguage(lng);
+    await learningService.saveSettings({ language: lng });
   };
 
   const updateNotificationConfig = async (
@@ -143,79 +171,186 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
     await learningService.saveSettings({ notificationSettings: updated });
   };
 
-  const handleExportData = async () => {
+  /**
+   * EXP-3: Export full profile as JSON
+   */
+  const handleExportProfile = async () => {
     try {
-      // Export JSON
-      const decks = await learningService.getAllDecks();
-      const allCards = [];
+      const jsonContent = await learningService.exportFullProfile();
+      const profile = JSON.parse(jsonContent);
 
-      for (const deck of decks) {
-        const cards = await learningService.getCardsByDeckId(deck.id);
-        allCards.push(...cards);
-      }
+      uiLogger.info('=== FULL PROFILE EXPORT ===');
+      uiLogger.debug('Profile JSON:', jsonContent);
 
-      // Récupérer les sessions (nécessite une méthode dans learningService)
-      const stats = await learningService.getEngagementStats();
-
-      const exportData = {
-        version: '1.0',
-        exportDate: new Date().toISOString(),
-        decks,
-        cards: allCards,
-        settings: await learningService.getSettings(),
-        stats,
-      };
-
-      const jsonContent = JSON.stringify(exportData, null, 2);
-
-      // Export CSV
-      // const csvContent = await learningService.exportCardsToCSV();
-
-      // Afficher les contenus pour que l'utilisateur puisse les copier
-      // Dans une vraie app, on utiliserait react-native-fs pour sauvegarder dans /Documents
       Alert.alert(
-        'Export réussi',
-        `Données exportées :\n- ${decks.length} deck(s)\n- ${allCards.length} carte(s)\n\nLes données sont disponibles dans la console pour développement.\n\nPour une sauvegarde complète, utilisez l'export CSV depuis chaque deck.`,
-        [
-          { text: 'OK' },
-          {
-            text: 'Voir JSON',
-            onPress: () => {
-              uiLogger.info('=== EXPORT JSON ===');
-              uiLogger.debug('Export JSON content:', jsonContent);
-              Alert.alert('JSON', 'Le contenu JSON a été affiché dans la console');
-            },
-          },
-        ]
+        t('settings.exportSuccess'),
+        t('settings.exportProfileDetails', {
+          decks: profile.decks.length,
+          cards: profile.cards.length,
+          reviews: profile.reviews.length,
+        }),
+        [{ text: 'OK' }]
       );
     } catch (error) {
-      Alert.alert('Erreur', "Impossible d'exporter les données");
-      uiLogger.error('Export error:', error);
+      Alert.alert(t('common.error'), t('settings.exportError'));
+      uiLogger.error('Profile export error:', error);
     }
+  };
+
+  /**
+   * EXP-2: Export review logs to CSV
+   */
+  const handleExportReviewLogs = async () => {
+    try {
+      const csvContent = await learningService.exportReviewLogsToCSV();
+      const lineCount = csvContent.split('\n').length - 1; // -1 for header
+
+      uiLogger.info('=== REVIEW LOGS CSV ===');
+      uiLogger.debug('CSV content:', csvContent);
+
+      Alert.alert(
+        t('settings.exportSuccess'),
+        t('settings.exportReviewDetails', { count: lineCount }),
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      Alert.alert(t('common.error'), t('settings.exportLogsError'));
+      uiLogger.error('Review logs export error:', error);
+    }
+  };
+
+  /**
+   * STK-4: Create backup
+   */
+  const handleCreateBackup = async () => {
+    try {
+      const result = await learningService.createBackup();
+
+      if (result.success && result.data) {
+        uiLogger.info('=== BACKUP CREATED ===');
+        uiLogger.debug('Backup data:', result.data);
+
+        const backup = JSON.parse(result.data);
+        Alert.alert(
+          t('settings.backupCreated'),
+          t('settings.backupDetails', {
+            decks: backup.decks.length,
+            cards: backup.cards.length,
+            reviews: backup.reviews.length,
+          }),
+          [{ text: 'OK' }]
+        );
+      } else {
+        Alert.alert(t('common.error'), result.error || t('common.error'));
+      }
+    } catch (error) {
+      Alert.alert(t('common.error'), t('settings.backupError'));
+      uiLogger.error('Backup error:', error);
+    }
+  };
+
+  /**
+   * STK-4: Restore from backup
+   */
+  const handleRestoreBackup = async () => {
+    Alert.alert(t('settings.restoreTitle'), t('settings.restoreMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.viewInstructions'),
+        onPress: () => {
+          Alert.alert(t('settings.restoreInstructions'), t('settings.restoreInstructionsDetail'));
+        },
+      },
+    ]);
+  };
+
+  const handleExportData = async () => {
+    Alert.alert(t('settings.exportTitle'), t('settings.exportChoose'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('settings.exportProfile'), onPress: handleExportProfile },
+      { text: t('settings.exportReviewLogs'), onPress: handleExportReviewLogs },
+    ]);
   };
 
   if (!settings) {
     return (
-      <SafeAreaView style={styles.container} testID="settings-screen-loading">
-        <View style={styles.content}>
-          <Text style={styles.title}>Chargement...</Text>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content} testID="settings-screen-loading">
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} testID="settings-screen">
-      <ScrollView style={styles.scrollView}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView} testID="settings-screen">
         <View style={styles.content}>
-          <Text style={styles.title}>Paramètres</Text>
+          <Text style={styles.title}>{t('settings.title')}</Text>
+
+          {/* Account Section */}
+          <View style={styles.section} testID="account-section">
+            <Text style={styles.sectionTitle}>{t('settings.account')}</Text>
+            {authState.isAuthenticated && authState.user ? (
+              <>
+                <Text style={styles.sectionDescription}>
+                  {t('settings.loggedInAs', { email: authState.user.email })}
+                </Text>
+                <View style={styles.syncStatusRow}>
+                  <Text style={styles.syncStatusText}>
+                    {syncState.isSyncing
+                      ? t('settings.syncing')
+                      : syncState.lastSyncAt
+                      ? t('settings.lastSync', {
+                          date: new Date(syncState.lastSyncAt).toLocaleString(),
+                        })
+                      : t('settings.notSynced')}
+                  </Text>
+                  {syncState.pendingChanges > 0 && (
+                    <Text style={styles.pendingText}>
+                      {t('settings.pendingChanges', { count: syncState.pendingChanges })}
+                    </Text>
+                  )}
+                </View>
+                <TouchableOpacity
+                  style={styles.syncButton}
+                  onPress={triggerSync}
+                  disabled={syncState.isSyncing}
+                  testID="sync-button">
+                  {syncState.isSyncing ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                  ) : (
+                    <Text style={styles.exportButtonText}>{t('settings.syncNow')}</Text>
+                  )}
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.signOutButton}
+                  onPress={() => {
+                    Alert.alert(t('settings.signOutTitle'), t('settings.signOutConfirm'), [
+                      { text: t('common.cancel'), style: 'cancel' },
+                      {
+                        text: t('settings.signOut'),
+                        style: 'destructive',
+                        onPress: signOut,
+                      },
+                    ]);
+                  }}
+                  testID="sign-out-button">
+                  <Text style={styles.signOutText}>{t('settings.signOut')}</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Text style={styles.sectionDescription}>{t('settings.offlineMode')}</Text>
+                <Text style={styles.accountHint}>{t('settings.accountHint')}</Text>
+              </>
+            )}
+          </View>
 
           {/* US: Choix du nombre maximum de révisions quotidiennes */}
           <View style={styles.section} testID="daily-reviews-section">
-            <Text style={styles.sectionTitle}>Révisions quotidiennes</Text>
-            <Text style={styles.sectionDescription}>
-              Nombre maximum de cartes à réviser par jour
-            </Text>
+            <Text style={styles.sectionTitle}>{t('settings.dailyReviews')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.dailyReviewsDesc')}</Text>
             <TextInput
               style={styles.input}
               value={maxReviews}
@@ -228,10 +363,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
           {/* US: Choix du nombre de nouvelles cartes quotidiennes */}
           <View style={styles.section} testID="new-cards-section">
-            <Text style={styles.sectionTitle}>Nouvelles cartes</Text>
-            <Text style={styles.sectionDescription}>
-              Nombre maximum de nouvelles cartes à introduire par jour
-            </Text>
+            <Text style={styles.sectionTitle}>{t('settings.newCards')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.newCardsDesc')}</Text>
             <TextInput
               style={styles.input}
               value={maxNew}
@@ -244,10 +377,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
           {/* US: Activation/désactivation du mode recto/verso */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Mode recto/verso</Text>
-            <Text style={styles.sectionDescription}>
-              Tester chaque carte dans les deux sens (Q→R et R→Q)
-            </Text>
+            <Text style={styles.sectionTitle}>{t('settings.rectoVerso')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.rectoVersoDesc')}</Text>
             <View style={styles.switchContainer}>
               <Switch
                 value={settings.rectoVersoEnabled}
@@ -256,15 +387,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 thumbColor={settings.rectoVersoEnabled ? '#fff' : '#f4f3f4'}
               />
               <Text style={styles.switchLabel}>
-                {settings.rectoVersoEnabled ? 'Activé' : 'Désactivé'}
+                {settings.rectoVersoEnabled ? t('common.enabled') : t('common.disabled')}
               </Text>
             </View>
           </View>
 
           {/* US: Choix du mode de session par défaut */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Mode de session par défaut</Text>
-            <Text style={styles.sectionDescription}>Type de session proposé par défaut</Text>
+            <Text style={styles.sectionTitle}>{t('settings.sessionMode')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.sessionModeDesc')}</Text>
             <View style={styles.modeContainer}>
               <TouchableOpacity
                 style={[
@@ -277,7 +408,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     styles.modeButtonText,
                     settings.defaultSessionMode === 'complete' && styles.modeButtonTextActive,
                   ]}>
-                  Session complète
+                  {t('settings.complete')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -291,16 +422,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     styles.modeButtonText,
                     settings.defaultSessionMode === 'timeboxed' && styles.modeButtonTextActive,
                   ]}>
-                  Session timeboxée
+                  {t('settings.timeboxed')}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
 
+          {/* E03-T02: Durée de la session timeboxée */}
+          <View style={styles.section} testID="timebox-duration-section">
+            <Text style={styles.sectionTitle}>{t('settings.timeboxDuration')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.timeboxDurationDesc')}</Text>
+            <TextInput
+              style={styles.input}
+              value={timeboxDuration}
+              onChangeText={setTimeboxDuration}
+              keyboardType="numeric"
+              placeholder="10"
+              testID="timebox-duration-input"
+            />
+          </View>
+
           {/* US: Objectif hebdomadaire configurable */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Objectif hebdomadaire</Text>
-            <Text style={styles.sectionDescription}>Définissez votre objectif pour la semaine</Text>
+            <Text style={styles.sectionTitle}>{t('settings.weeklyGoal')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.weeklyGoalDesc')}</Text>
             <View style={styles.modeContainer}>
               <TouchableOpacity
                 style={[styles.modeButton, weeklyGoalType === 'cards' && styles.modeButtonActive]}
@@ -310,7 +455,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     styles.modeButtonText,
                     weeklyGoalType === 'cards' && styles.modeButtonTextActive,
                   ]}>
-                  Cartes
+                  {t('settings.cards')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -321,7 +466,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     styles.modeButtonText,
                     weeklyGoalType === 'time' && styles.modeButtonTextActive,
                   ]}>
-                  Temps (min)
+                  {t('settings.time')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -336,12 +481,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
           {/* US: Choisir les jours actifs de la semaine */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Jours actifs</Text>
-            <Text style={styles.sectionDescription}>
-              Sélectionnez les jours où vous souhaitez recevoir des cartes "dues"
-            </Text>
+            <Text style={styles.sectionTitle}>{t('settings.activeDays')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.activeDaysDesc')}</Text>
             <View style={styles.daysContainer}>
-              {DAYS.map(day => (
+              {DAY_KEYS.map(day => (
                 <TouchableOpacity
                   key={day.value}
                   style={[
@@ -354,29 +497,27 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                       styles.dayButtonText,
                       activeDays.includes(day.value) && styles.dayButtonTextActive,
                     ]}>
-                    {day.short}
+                    {t(day.shortKey)}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
             {activeDays.length === 0 && (
-              <Text style={styles.warningText}>
-                ⚠️ Aucun jour sélectionné. Les sessions ne seront pas disponibles.
-              </Text>
+              <Text style={styles.warningText}>{t('settings.noDayWarning')}</Text>
             )}
           </View>
 
           {/* US: Choix du thème clair/sombre */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Thème</Text>
-            <Text style={styles.sectionDescription}>Choisissez l'apparence de l'application</Text>
+            <Text style={styles.sectionTitle}>{t('settings.theme')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.themeDesc')}</Text>
             <View style={styles.modeContainer}>
               <TouchableOpacity
                 style={[styles.modeButton, theme === 'light' && styles.modeButtonActive]}
                 onPress={() => changeTheme('light')}>
                 <Text
                   style={[styles.modeButtonText, theme === 'light' && styles.modeButtonTextActive]}>
-                  Clair
+                  {t('settings.light')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -384,7 +525,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 onPress={() => changeTheme('dark')}>
                 <Text
                   style={[styles.modeButtonText, theme === 'dark' && styles.modeButtonTextActive]}>
-                  Sombre
+                  {t('settings.dark')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -392,7 +533,32 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                 onPress={() => changeTheme('auto')}>
                 <Text
                   style={[styles.modeButtonText, theme === 'auto' && styles.modeButtonTextActive]}>
-                  Auto
+                  {t('settings.auto')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* US: Choix de la langue */}
+          <View style={styles.section} testID="language-section">
+            <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+            <View style={styles.modeContainer}>
+              <TouchableOpacity
+                style={[styles.modeButton, language === 'fr' && styles.modeButtonActive]}
+                onPress={() => changeLanguage('fr')}
+                testID="language-fr-button">
+                <Text
+                  style={[styles.modeButtonText, language === 'fr' && styles.modeButtonTextActive]}>
+                  Français
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modeButton, language === 'en' && styles.modeButtonActive]}
+                onPress={() => changeLanguage('en')}
+                testID="language-en-button">
+                <Text
+                  style={[styles.modeButtonText, language === 'en' && styles.modeButtonTextActive]}>
+                  English
                 </Text>
               </TouchableOpacity>
             </View>
@@ -401,15 +567,28 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
           {/* US: Section Notifications */}
           {notificationSettings && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Notifications</Text>
-              <Text style={styles.sectionDescription}>
-                Configurez les notifications pour rester motivé dans vos révisions
-              </Text>
+              <Text style={styles.sectionTitle}>{t('settings.notifications')}</Text>
+              <Text style={styles.sectionDescription}>{t('settings.notificationsDesc')}</Text>
+
+              {/* E07-T04: Notification time */}
+              <View style={styles.notificationItem}>
+                <Text style={styles.notificationTitle}>{t('settings.notificationTime')}</Text>
+                <Text style={styles.notificationDescription}>
+                  {t('settings.notificationTimeDesc')}
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={notificationTime}
+                  onChangeText={setNotificationTime}
+                  placeholder="18:00"
+                  testID="notification-time-input"
+                />
+              </View>
 
               {/* Notification : Cartes à revoir */}
               <View style={styles.notificationItem}>
                 <View style={styles.notificationHeader}>
-                  <Text style={styles.notificationTitle}>Cartes à revoir</Text>
+                  <Text style={styles.notificationTitle}>{t('settings.cardsToReview')}</Text>
                   <Switch
                     value={notificationSettings.cardsToReview.enabled}
                     onValueChange={value =>
@@ -420,11 +599,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                   />
                 </View>
                 <Text style={styles.notificationDescription}>
-                  Notification lorsque le nombre de cartes à revoir dépasse un seuil
+                  {t('settings.cardsToReviewDesc')}
                 </Text>
                 {notificationSettings.cardsToReview.enabled && (
                   <View style={styles.notificationConfig}>
-                    <Text style={styles.notificationLabel}>Seuil (nombre de cartes) :</Text>
+                    <Text style={styles.notificationLabel}>{t('settings.cardsThreshold')}</Text>
                     <TextInput
                       style={styles.input}
                       value={notificationSettings.cardsToReview.threshold?.toString() || '10'}
@@ -444,7 +623,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
               {/* Notification : Pas de test depuis 36h */}
               <View style={styles.notificationItem}>
                 <View style={styles.notificationHeader}>
-                  <Text style={styles.notificationTitle}>Rappel d'inactivité</Text>
+                  <Text style={styles.notificationTitle}>{t('settings.inactivityReminder')}</Text>
                   <Switch
                     value={notificationSettings.noTestFor36h.enabled}
                     onValueChange={value =>
@@ -454,12 +633,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                     thumbColor={notificationSettings.noTestFor36h.enabled ? '#fff' : '#f4f3f4'}
                   />
                 </View>
-                <Text style={styles.notificationDescription}>
-                  Notification si aucun test n'a été lancé depuis un certain temps
-                </Text>
+                <Text style={styles.notificationDescription}>{t('settings.inactivityDesc')}</Text>
                 {notificationSettings.noTestFor36h.enabled && (
                   <View style={styles.notificationConfig}>
-                    <Text style={styles.notificationLabel}>Délai (heures) :</Text>
+                    <Text style={styles.notificationLabel}>{t('settings.delayHours')}</Text>
                     <TextInput
                       style={styles.input}
                       value={notificationSettings.noTestFor36h.interval?.toString() || '36'}
@@ -479,7 +656,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
               {/* Notification : Résumé hebdomadaire */}
               <View style={styles.notificationItem}>
                 <View style={styles.notificationHeader}>
-                  <Text style={styles.notificationTitle}>Résumé hebdomadaire</Text>
+                  <Text style={styles.notificationTitle}>{t('settings.weeklySummary')}</Text>
                   <Switch
                     value={notificationSettings.weeklySummary.enabled}
                     onValueChange={value =>
@@ -490,13 +667,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                   />
                 </View>
                 <Text style={styles.notificationDescription}>
-                  Notification en fin de semaine pour voir vos résultats
+                  {t('settings.weeklySummaryDesc')}
                 </Text>
                 {notificationSettings.weeklySummary.enabled && (
                   <View style={styles.notificationConfig}>
-                    <Text style={styles.notificationLabel}>Jour de la semaine :</Text>
+                    <Text style={styles.notificationLabel}>{t('settings.dayOfWeek')}</Text>
                     <View style={styles.daysContainer}>
-                      {DAYS.map(day => (
+                      {DAY_KEYS.map(day => (
                         <TouchableOpacity
                           key={day.value}
                           style={[
@@ -513,7 +690,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
                               notificationSettings.weeklySummary.dayOfWeek === day.value &&
                                 styles.dayButtonTextActive,
                             ]}>
-                            {day.label}
+                            {t(day.labelKey)}
                           </Text>
                         </TouchableOpacity>
                       ))}
@@ -526,12 +703,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
 
           {/* US: Sauvegarde manuelle locale */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Sauvegarder mes données</Text>
-            <Text style={styles.sectionDescription}>
-              Exportez toutes vos données (JSON + CSV) pour sauvegarde locale
-            </Text>
-            <TouchableOpacity style={styles.exportButton} onPress={handleExportData}>
-              <Text style={styles.exportButtonText}>Exporter toutes les données</Text>
+            <Text style={styles.sectionTitle}>{t('settings.backupTitle')}</Text>
+            <Text style={styles.sectionDescription}>{t('settings.backupDesc')}</Text>
+
+            {/* STK-4: Backup/Restore */}
+            <TouchableOpacity
+              style={styles.exportButton}
+              onPress={handleCreateBackup}
+              testID="create-backup-button">
+              <Text style={styles.exportButtonText}>{t('settings.createBackup')}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.exportButton, styles.restoreButton]}
+              onPress={handleRestoreBackup}
+              testID="restore-backup-button">
+              <Text style={styles.exportButtonText}>{t('settings.restoreBackup')}</Text>
+            </TouchableOpacity>
+
+            {/* EXP-2, EXP-3: Export options */}
+            <TouchableOpacity
+              style={[styles.exportButton, styles.exportOptionsButton]}
+              onPress={handleExportData}
+              testID="export-data-button">
+              <Text style={styles.exportButtonText}>{t('settings.exportData')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -539,7 +734,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) =>
             style={styles.saveButton}
             onPress={handleSave}
             testID="save-settings-button">
-            <Text style={styles.saveButtonText}>Enregistrer</Text>
+            <Text style={styles.saveButtonText}>{t('common.save')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -695,6 +890,12 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
+  restoreButton: {
+    backgroundColor: '#ff9500',
+  },
+  exportOptionsButton: {
+    backgroundColor: '#5856d6',
+  },
   exportButtonText: {
     color: '#fff',
     fontSize: 16,
@@ -731,5 +932,40 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 8,
     fontWeight: '500',
+  },
+  syncStatusRow: {
+    marginBottom: 12,
+  },
+  syncStatusText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 4,
+  },
+  pendingText: {
+    fontSize: 12,
+    color: '#ff9500',
+    fontStyle: 'italic',
+  },
+  syncButton: {
+    backgroundColor: '#007AFF',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  signOutButton: {
+    alignItems: 'center',
+    padding: 10,
+  },
+  signOutText: {
+    color: '#ff3b30',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  accountHint: {
+    fontSize: 13,
+    color: '#999',
+    fontStyle: 'italic',
+    marginTop: 4,
   },
 });

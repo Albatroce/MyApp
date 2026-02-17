@@ -6,8 +6,27 @@ Get the MyApp running on your machine in minutes.
 
 - Node.js 18+
 - npm or yarn
-- Android Studio (for Android) or Xcode (for iOS)
+- Android Studio (for Android)
+- Xcode 14+ (for iOS, macOS only)
 - React Native CLI: `npm install -g react-native`
+
+### iOS-Specific Prerequisites (macOS only)
+
+1. **Xcode Command Line Tools**:
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. **CocoaPods** (dependency manager for iOS):
+
+   ```bash
+   sudo gem install cocoapods
+   # or using Homebrew:
+   brew install cocoapods
+   ```
+
+3. **iOS Simulator**: Open Xcode > Preferences > Components > Download iOS Simulator
 
 ## Installation
 
@@ -94,6 +113,25 @@ rm -rf Pods Podfile.lock
 pod install --repo-update
 cd ..
 ```
+
+### iOS: CocoaPods not installed
+
+```bash
+# Install CocoaPods
+sudo gem install cocoapods
+# or with Homebrew
+brew install cocoapods
+
+# Setup the pod repository
+pod setup
+```
+
+### iOS: Xcode build fails with signing errors
+
+1. Open `ios/MyApp.xcworkspace` in Xcode
+2. Select the MyApp target
+3. Go to "Signing & Capabilities" tab
+4. Select your development team or disable signing for debug builds
 
 ## Next Steps
 

@@ -37,6 +37,25 @@ jest.mock('../../src/services/learningService', () => ({
   },
 }));
 
+jest.mock('../../src/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    state: { user: null, session: null, isLoading: false, isAuthenticated: false, isOfflineMode: true },
+    signInWithEmail: jest.fn(),
+    signUpWithEmail: jest.fn(),
+    signOut: jest.fn(),
+    resetPassword: jest.fn(),
+    skipAuth: jest.fn(),
+  }),
+}));
+
+jest.mock('../../src/contexts/SyncContext', () => ({
+  useSync: () => ({
+    state: { isSyncing: false, lastSyncAt: null, lastSyncResult: null, pendingChanges: 0 },
+    triggerSync: jest.fn(),
+    fullSync: jest.fn(),
+  }),
+}));
+
 jest.mock('../../src/utils/logger', () => ({
   uiLogger: {
     info: jest.fn(),

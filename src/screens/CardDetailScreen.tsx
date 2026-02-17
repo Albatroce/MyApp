@@ -1,19 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  Image,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Image, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import learningService from '../services/learningService';
 import { Card } from '../types/Learning';
+import { fsrs } from '../utils/scheduler';
 import { CardDetailScreenProps } from '../navigation/types';
 
 export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, route }) => {
+  const { t } = useTranslation();
   const { cardId } = route.params;
   const [card, setCard] = useState<Card | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -27,7 +22,7 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
         setCard(cardData);
       }
     } catch {
-      Alert.alert('Erreur', 'Impossible de charger la carte');
+      Alert.alert(t('common.error'), t('card.loadError'));
       navigation.goBack();
     } finally {
       setLoading(false);
@@ -67,13 +62,13 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
   const getStatusLabel = (status: string) => {
     switch (status) {
       case 'new':
-        return 'Nouvelle';
+        return t('card.status.new');
       case 'learning':
-        return 'Apprentissage';
+        return t('card.status.learning');
       case 'review':
-        return 'Révision';
+        return t('card.status.review');
       case 'leech':
-        return 'Leech';
+        return t('card.status.leech');
       default:
         return status;
     }
@@ -83,7 +78,7 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.title}>Chargement...</Text>
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -93,7 +88,7 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.title}>Carte non trouvée</Text>
+          <Text style={styles.title}>{t('card.notFound')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -104,17 +99,17 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
   const displayAnswer = isReversed ? card.question : card.answer;
   const displayLabel = isReversed
     ? showAnswer
-      ? 'Question'
-      : 'Réponse'
+      ? t('card.question')
+      : t('card.answer')
     : showAnswer
-    ? 'Réponse'
-    : 'Question';
+    ? t('card.answer')
+    : t('card.question');
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView}>
         <View style={styles.content}>
-          <Text style={styles.title}>Carte</Text>
+          <Text style={styles.title}>{t('card.title')}</Text>
 
           {/* Statut de la carte avec badge coloré */}
           <View style={[styles.statusBadge, { backgroundColor: getStatusColor(card.status) }]}>
@@ -125,12 +120,12 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
           {card.direction && (
             <View style={styles.directionBadge}>
               <Text style={styles.directionText}>
-                Direction:{' '}
+                {t('card.direction.label')}:{' '}
                 {card.direction === 'recto'
-                  ? 'Recto'
+                  ? t('card.directionDisplay.recto')
                   : card.direction === 'verso'
-                  ? 'Verso'
-                  : 'Les deux'}
+                  ? t('card.directionDisplay.verso')
+                  : t('card.directionDisplay.both')}
               </Text>
             </View>
           )}
@@ -148,18 +143,18 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
           </TouchableOpacity>
 
           <Text style={styles.instruction}>
-            Appuyez sur la carte pour {showAnswer ? 'voir la question' : 'voir la réponse'}
+            {showAnswer ? t('card.tapToHide') : t('card.tapToShow')}
           </Text>
 
           {/* US: Bouton "Afficher la carte dans l'autre sens" */}
           <TouchableOpacity style={styles.reverseButton} onPress={reverseCard}>
-            <Text style={styles.reverseButtonText}>Afficher la carte dans l'autre sens</Text>
+            <Text style={styles.reverseButtonText}>{t('card.reverseCard')}</Text>
           </TouchableOpacity>
 
           {/* Tags en badges */}
           {card.tags.length > 0 && (
             <View style={styles.tagsContainer}>
-              <Text style={styles.tagsLabel}>Tags:</Text>
+              <Text style={styles.tagsLabel}>{t('card.tags')}:</Text>
               <View style={styles.tagsRow}>
                 {card.tags.map((tag, index) => (
                   <View key={index} style={styles.tagBadge}>
@@ -170,14 +165,54 @@ export const CardDetailScreen: React.FC<CardDetailScreenProps> = ({ navigation, 
             </View>
           )}
 
+          {/* E06-T04 & E06-T05: FSRS statistics */}
+          <View style={styles.fsrsContainer} testID="fsrs-stats">
+            <Text style={styles.fsrsTitle}>{t('card.fsrs.title')}</Text>
+            <View style={styles.fsrsRow}>
+              <Text style={styles.fsrsLabel}>{t('card.fsrs.stability')} :</Text>
+              <Text style={styles.fsrsValue}>{card.stability.toFixed(2)}</Text>
+            </View>
+            <View style={styles.fsrsRow}>
+              <Text style={styles.fsrsLabel}>{t('card.fsrs.difficulty')} :</Text>
+              <Text style={styles.fsrsValue}>{card.difficulty.toFixed(2)}</Text>
+            </View>
+            <View style={styles.fsrsRow}>
+              <Text style={styles.fsrsLabel}>{t('card.fsrs.interval')} :</Text>
+              <Text style={styles.fsrsValue}>
+                {card.interval} {card.interval !== 1 ? t('card.fsrs.days') : t('card.fsrs.day')}
+              </Text>
+            </View>
+            <View style={styles.fsrsRow}>
+              <Text style={styles.fsrsLabel}>{t('card.fsrs.recall')} :</Text>
+              <Text
+                style={[
+                  styles.fsrsValue,
+                  {
+                    color:
+                      fsrs.calculateRecallProbability(card.stability, card.nextDue) >= 0.7
+                        ? '#34c759'
+                        : '#ff9500',
+                  },
+                ]}>
+                {(fsrs.calculateRecallProbability(card.stability, card.nextDue) * 100).toFixed(1)}%
+              </Text>
+            </View>
+            <View style={styles.fsrsRow}>
+              <Text style={styles.fsrsLabel}>{t('card.fsrs.nextReview')} :</Text>
+              <Text style={styles.fsrsValue}>
+                {new Date(card.nextDue).toLocaleDateString('fr-FR')}
+              </Text>
+            </View>
+          </View>
+
           <TouchableOpacity
             style={styles.editButton}
             onPress={() => navigation.navigate('EditCard', { cardId })}>
-            <Text style={styles.editButtonText}>Modifier</Text>
+            <Text style={styles.editButtonText}>{t('card.editButton')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.backText}>Retour</Text>
+            <Text style={styles.backText}>{t('common.back')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -319,6 +354,41 @@ const styles = StyleSheet.create({
   tagText: {
     color: '#fff',
     fontSize: 14,
+  },
+  // E06-T04 & E06-T05: FSRS stats styles
+  fsrsContainer: {
+    backgroundColor: '#fff',
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  fsrsTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 10,
+  },
+  fsrsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  fsrsLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  fsrsValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
   },
   editButton: {
     backgroundColor: '#34C759',

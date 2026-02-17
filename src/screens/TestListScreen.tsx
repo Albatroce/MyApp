@@ -1,18 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  SafeAreaView,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Test } from '../types/Test';
 import { testService } from '../services/testService';
 import { TestListScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [tests, setTests] = useState<Test[]>([]);
 
   useEffect(() => {
@@ -31,10 +26,10 @@ export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) =>
   };
 
   const handleDeleteTest = (testId: string, testName: string) => {
-    Alert.alert('Supprimer le test', `Êtes-vous sûr de vouloir supprimer "${testName}" ?`, [
-      { text: 'Annuler', style: 'cancel' },
+    Alert.alert(t('test.deleteTitle'), t('test.deleteConfirm', { name: testName }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Supprimer',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           await testService.deleteTest(testId);
@@ -49,13 +44,13 @@ export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) =>
       <View style={styles.testInfo}>
         <Text style={styles.testName}>{item.name}</Text>
         <Text style={styles.testDetails}>
-          {item.questions.length} question{item.questions.length > 1 ? 's' : ''}
+          {t('test.questionCount', { count: item.questions.length })}
         </Text>
       </View>
       <TouchableOpacity
         style={styles.deleteButton}
         onPress={() => handleDeleteTest(item.id, item.name)}>
-        <Text style={styles.deleteButtonText}>Supprimer</Text>
+        <Text style={styles.deleteButtonText}>{t('common.delete')}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -64,17 +59,15 @@ export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) =>
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Retour</Text>
+          <Text style={styles.backButtonText}>{'← ' + t('common.back')}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Liste des tests</Text>
+        <Text style={styles.title}>{t('test.listTitle')}</Text>
       </View>
 
       {tests.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>Aucun test créé</Text>
-          <Text style={styles.emptySubtext}>
-            Créez votre premier test en cliquant sur le bouton ci-dessous
-          </Text>
+          <Text style={styles.emptyText}>{t('test.empty')}</Text>
+          <Text style={styles.emptySubtext}>{t('test.emptySubtext')}</Text>
         </View>
       ) : (
         <FlatList
@@ -86,7 +79,7 @@ export const TestListScreen: React.FC<TestListScreenProps> = ({ navigation }) =>
       )}
 
       <TouchableOpacity style={styles.createButton} onPress={handleCreateTest}>
-        <Text style={styles.createButtonText}>+ Créer un test</Text>
+        <Text style={styles.createButtonText}>{t('test.createButton')}</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

@@ -15,10 +15,12 @@ const mockRoute = { params: {} } as any;
 
 // Mock learningService
 const mockCreateDeck = jest.fn();
+const mockGetAllDecks = jest.fn();
 jest.mock('../../src/services/learningService', () => ({
   __esModule: true,
   default: {
     createDeck: (...args: any[]) => mockCreateDeck(...args),
+    getAllDecks: () => mockGetAllDecks(),
   },
 }));
 
@@ -36,6 +38,7 @@ describe('CreateDeckScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockGetAllDecks.mockResolvedValue([]);
     mockCreateDeck.mockResolvedValue({
       id: 'new-deck-id',
       name: 'Test Deck',

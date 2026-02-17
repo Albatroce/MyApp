@@ -5,29 +5,41 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  SafeAreaView,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import learningService from '../services/learningService';
 import { uiLogger } from '../utils/logger';
 import { CreateDeckScreenProps } from '../navigation/types';
 
 export const CreateDeckScreen: React.FC<CreateDeckScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
 
   const handleCreateDeck = async () => {
     if (!name.trim()) {
-      Alert.alert('Erreur', 'Veuillez saisir un nom pour le deck');
+      Alert.alert(t('common.error'), t('deck.emptyNameError'));
       return;
     }
 
     try {
+      // E01-T08: Check for duplicate deck name
+      const existingDecks = await learningService.getAllDecks();
+      const duplicate = existingDecks.find(d => d.name.toLowerCase() === name.trim().toLowerCase());
+      if (duplicate) {
+        Alert.alert(t('common.error'), t('deck.duplicateError', { name: duplicate.name }));
+        return;
+      }
+
       const tagArray = tags
         .split(',')
-        .map(t => t.trim())
-        .filter(t => t);
+        .map(tag => tag.trim())
+        .filter(tag => tag);
       const deck = await learningService.createDeck({
         name: name.trim(),
         description: description.trim(),
@@ -35,62 +47,67 @@ export const CreateDeckScreen: React.FC<CreateDeckScreenProps> = ({ navigation }
         notificationsEnabled: true,
       });
       uiLogger.info('Deck créé avec succès:', deck);
-      Alert.alert('Succès', 'Deck créé avec succès');
+      Alert.alert(t('common.success'), t('deck.createSuccess'));
       navigation.goBack();
     } catch (error) {
       uiLogger.error('Erreur lors de la création du deck:', error);
       Alert.alert(
-        'Erreur',
-        `Impossible de créer le deck: ${error instanceof Error ? error.message : String(error)}`
+        t('common.error'),
+        t('deck.createError', { error: error instanceof Error ? error.message : String(error) })
       );
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Créer un Deck</Text>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoid}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
+        <View style={styles.content}>
+          <Text style={styles.title}>{t('deck.createTitle')}</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Nom du deck"
-          value={name}
-          onChangeText={setName}
-          testID="deck-name-input"
-        />
+          <TextInput
+            style={styles.input}
+            placeholder={t('deck.namePlaceholder')}
+            value={name}
+            onChangeText={setName}
+            testID="deck-name-input"
+          />
 
-        <TextInput
-          style={[styles.input, styles.textArea]}
-          placeholder="Description (optionnel)"
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={3}
-          testID="deck-description-input"
-        />
+          <TextInput
+            style={[styles.input, styles.textArea]}
+            placeholder={t('deck.descriptionPlaceholder')}
+            value={description}
+            onChangeText={setDescription}
+            multiline
+            numberOfLines={3}
+            testID="deck-description-input"
+          />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Tags (séparés par des virgules)"
-          value={tags}
-          onChangeText={setTags}
-          testID="deck-tags-input"
-        />
+          <TextInput
+            style={styles.input}
+            placeholder={t('deck.tagsPlaceholder')}
+            value={tags}
+            onChangeText={setTags}
+            testID="deck-tags-input"
+          />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleCreateDeck}
-          testID="create-deck-button">
-          <Text style={styles.buttonText}>Créer le Deck</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleCreateDeck}
+            testID="create-deck-button">
+            <Text style={styles.buttonText}>{t('deck.createButton')}</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.cancelButton}
-          onPress={() => navigation.goBack()}
-          testID="cancel-button">
-          <Text style={styles.cancelText}>Annuler</Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            style={styles.cancelButton}
+            onPress={() => navigation.goBack()}
+            testID="cancel-button">
+            <Text style={styles.cancelText}>{t('common.cancel')}</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -99,6 +116,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  keyboardAvoid: {
+    flex: 1,
   },
   content: {
     flex: 1,

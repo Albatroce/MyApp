@@ -4,15 +4,20 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   FlatList,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import learningService from '../services/learningService';
 import { Deck } from '../types/Learning';
 import { getStreakLevel } from '../utils/streakLevels';
 import { uiLogger } from '../utils/logger';
 import { HomeScreenProps } from '../navigation/types';
+import { useAuth } from '../contexts/AuthContext';
+import { useSync } from '../contexts/SyncContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 // Memoized deck item component to prevent unnecessary re-renders
 interface DeckItemProps {
@@ -21,28 +26,37 @@ interface DeckItemProps {
   onDelete: (deckId: string, deckName: string) => void;
 }
 
-const DeckItem = memo<DeckItemProps>(({ deck, onPress, onDelete }) => (
-  <View style={styles.deckItem} accessible={true} accessibilityRole="button">
-    <TouchableOpacity
-      style={styles.deckContent}
-      onPress={() => onPress(deck.id)}
-      accessibilityLabel={`Ouvrir le deck ${deck.name}`}
-      accessibilityHint="Appuyez pour voir les cartes de ce deck">
-      <Text style={styles.deckName}>{deck.name}</Text>
-      <Text style={styles.deckDescription}>{deck.description || 'Aucune description'}</Text>
-      <Text style={styles.deckStats}>Tags: {deck.tags.join(', ') || 'Aucun'}</Text>
-    </TouchableOpacity>
-    <TouchableOpacity
-      style={styles.deleteButton}
-      onPress={() => onDelete(deck.id, deck.name)}
-      accessibilityLabel={`Supprimer le deck ${deck.name}`}
-      accessibilityHint="Appuyez pour supprimer ce deck">
-      <Text style={styles.deleteText}>Suppr</Text>
-    </TouchableOpacity>
-  </View>
-));
+const DeckItem = memo<DeckItemProps>(({ deck, onPress, onDelete }) => {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.deckItem} accessible={true} accessibilityRole="button">
+      <TouchableOpacity
+        style={styles.deckContent}
+        onPress={() => onPress(deck.id)}
+        accessibilityLabel={t('home.openDeck', { name: deck.name })}
+        accessibilityHint={t('home.openDeckHint')}>
+        <Text style={styles.deckName}>{deck.name}</Text>
+        <Text style={styles.deckDescription}>{deck.description || t('common.noDescription')}</Text>
+        <Text style={styles.deckStats}>
+          {t('home.tags', { tags: deck.tags.join(', ') || t('common.noTags') })}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.deleteButton}
+        onPress={() => onDelete(deck.id, deck.name)}
+        accessibilityLabel={t('home.deleteDeckA11y', { name: deck.name })}
+        accessibilityHint={t('common.delete')}>
+        <Text style={styles.deleteText}>{t('deck.deleteShort')}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+});
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
+  const { state: authState } = useAuth();
+  const { state: syncState } = useSync();
+  const { colors } = useTheme();
   const [decks, setDecks] = useState<Deck[]>([]);
   const [streak, setStreak] = useState(0);
   const [weeklyProgress, setWeeklyProgress] = useState({
@@ -51,25 +65,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     type: 'cards' as 'cards' | 'time',
   });
 
-  useEffect(() => {
-    loadDecks();
-    loadEngagementStats();
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', () => {
-      loadDecks();
-      loadEngagementStats();
-    });
-    return unsubscribe;
-  }, [navigation]);
-
-  const loadDecks = async () => {
+  const loadDecks = useCallback(async () => {
     const allDecks = await learningService.getAllDecks();
     setDecks(allDecks);
-  };
+  }, []);
 
-  const loadEngagementStats = async () => {
+  const loadEngagementStats = useCallback(async () => {
     try {
       const currentStreak = await learningService.getCurrentStreak();
       if (typeof currentStreak === 'number') {
@@ -91,13 +92,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             const sortedActiveDays = [...settings.activeDays].sort((a, b) => a - b);
             const nextDay = sortedActiveDays.find(d => d > today) || sortedActiveDays[0];
             const dayNames = [
-              'Dimanche',
-              'Lundi',
-              'Mardi',
-              'Mercredi',
-              'Jeudi',
-              'Vendredi',
-              'Samedi',
+              t('settings.days.sunday'),
+              t('settings.days.monday'),
+              t('settings.days.tuesday'),
+              t('settings.days.wednesday'),
+              t('settings.days.thursday'),
+              t('settings.days.friday'),
+              t('settings.days.saturday'),
             ];
             if (typeof nextDay === 'number') {
               uiLogger.info(`Prochaine session attendue : ${dayNames[nextDay]}`);
@@ -111,21 +112,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     } catch (error) {
       uiLogger.error('Error loading engagement stats:', error);
     }
-  };
+  }, [t]);
 
-  const handleDeleteDeck = useCallback((deckId: string, deckName: string) => {
-    Alert.alert('Supprimer le deck', `Êtes-vous sûr de vouloir supprimer "${deckName}" ?`, [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: async () => {
-          await learningService.deleteDeck(deckId);
-          loadDecks();
+  useEffect(() => {
+    loadDecks();
+    loadEngagementStats();
+  }, [loadDecks, loadEngagementStats]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadDecks();
+      loadEngagementStats();
+    });
+    return unsubscribe;
+  }, [navigation, loadDecks, loadEngagementStats]);
+
+  const handleDeleteDeck = useCallback(
+    (deckId: string, deckName: string) => {
+      Alert.alert(t('home.deleteDeck'), t('home.deleteDeckConfirm', { name: deckName }), [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            await learningService.deleteDeck(deckId);
+            loadDecks();
+          },
         },
-      },
-    ]);
-  }, []);
+      ]);
+    },
+    [t, loadDecks]
+  );
 
   const handleDeckPress = useCallback(
     (deckId: string) => {
@@ -144,11 +161,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const keyExtractor = useCallback((item: Deck) => item.id, []);
 
   return (
-    <SafeAreaView style={styles.container} testID="home-screen">
-      <View style={styles.content}>
-        <Text style={styles.title} testID="home-title">
-          Mes Decks
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={styles.content} testID="home-screen">
+        <Text style={[styles.title, { color: colors.text }]} testID="home-title">
+          {t('home.title')}
         </Text>
+
+        {authState.isAuthenticated && (
+          <View style={styles.syncIndicator} testID="sync-indicator">
+            {syncState.isSyncing ? <ActivityIndicator size="small" color="#007AFF" /> : null}
+            <Text style={styles.syncText}>
+              {syncState.isSyncing
+                ? t('home.syncing')
+                : syncState.pendingChanges > 0
+                ? t('home.pendingChanges', { count: syncState.pendingChanges })
+                : t('home.synced')}
+            </Text>
+          </View>
+        )}
 
         {streak >= 0 && (
           <View style={styles.streakContainer} testID="streak-section">
@@ -162,7 +192,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                   <Text
                     style={[styles.streakText, { color: streakLevel.color }]}
                     testID="streak-count">
-                    {streak} jour{streak > 1 ? 's' : ''}
+                    {t('home.streak', { count: streak })}
                   </Text>
                   <Text style={[styles.streakVerbatim, { color: streakLevel.color }]}>
                     {streakLevel.verbatim}
@@ -176,8 +206,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         {weeklyProgress.value > 0 && (
           <View style={styles.weeklyGoalContainer}>
             <Text style={styles.weeklyGoalText}>
-              Objectif hebdo: {weeklyProgress.progress} / {weeklyProgress.value}{' '}
-              {weeklyProgress.type === 'cards' ? 'cartes' : 'min'}
+              {t('home.weeklyGoal', {
+                progress: weeklyProgress.progress,
+                value: weeklyProgress.value,
+                unit:
+                  weeklyProgress.type === 'cards'
+                    ? t('home.weeklyGoalCards')
+                    : t('home.weeklyGoalMin'),
+              })}
             </Text>
             <View style={styles.progressBar}>
               <View
@@ -195,8 +231,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             {weeklyProgress.progress >= weeklyProgress.value * 0.8 &&
               weeklyProgress.progress < weeklyProgress.value && (
                 <Text style={styles.weeklyGoalMessage}>
-                  Tu es à {Math.round((weeklyProgress.progress / weeklyProgress.value) * 100)}% de
-                  ton objectif hebdo !
+                  {t('home.weeklyGoalMessage', {
+                    percent: Math.round((weeklyProgress.progress / weeklyProgress.value) * 100),
+                  })}
                 </Text>
               )}
           </View>
@@ -208,7 +245,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           renderItem={renderDeck}
           ListEmptyComponent={
             <Text style={styles.emptyText} testID="empty-decks-message">
-              Aucun deck créé
+              {t('home.emptyDecks')}
             </Text>
           }
           testID="deck-list"
@@ -218,9 +255,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           style={styles.button}
           onPress={() => navigation.navigate('CreateDeck')}
           testID="create-deck-button"
-          accessibilityLabel="Créer un nouveau deck"
+          accessibilityLabel={t('home.createDeckA11y')}
           accessibilityRole="button">
-          <Text style={styles.buttonText}>Créer un Deck</Text>
+          <Text style={styles.buttonText}>{t('home.createDeck')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -233,27 +270,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             });
           }}
           testID="start-session-button"
-          accessibilityLabel="Lancer une session de révision"
+          accessibilityLabel={t('home.startSessionA11y')}
           accessibilityRole="button">
-          <Text style={styles.buttonText}>Lancer une Session</Text>
+          <Text style={styles.buttonText}>{t('home.startSession')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.settingsButton]}
           onPress={() => navigation.navigate('Settings')}
           testID="settings-button"
-          accessibilityLabel="Ouvrir les paramètres"
+          accessibilityLabel={t('home.settingsA11y')}
           accessibilityRole="button">
-          <Text style={styles.buttonText}>Paramètres</Text>
+          <Text style={styles.buttonText}>{t('home.settings')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, styles.engagementButton]}
           onPress={() => navigation.navigate('Engagement')}
           testID="engagement-button"
-          accessibilityLabel="Voir mon engagement et mes statistiques"
+          accessibilityLabel={t('home.engagementA11y')}
           accessibilityRole="button">
-          <Text style={styles.buttonText}>Mon engagement</Text>
+          <Text style={styles.buttonText}>{t('home.engagement')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
@@ -275,6 +312,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     color: '#333',
+  },
+  syncIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+    gap: 6,
+  },
+  syncText: {
+    fontSize: 13,
+    color: '#888',
   },
   deckItem: {
     backgroundColor: '#fff',

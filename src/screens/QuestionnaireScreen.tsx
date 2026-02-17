@@ -5,15 +5,17 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   Alert,
   TextInput,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Test, Question, Answer } from '../types/Test';
 import { testService } from '../services/testService';
 import { QuestionnaireScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [tests, setTests] = useState<Test[]>([]);
   const [selectedTest, setSelectedTest] = useState<Test | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -32,7 +34,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
 
   const startTest = async (test: Test) => {
     if (test.questions.length === 0) {
-      Alert.alert('Erreur', 'Ce test ne contient aucune question');
+      Alert.alert(t('common.error'), t('questionnaire.noQuestions'));
       return;
     }
 
@@ -44,7 +46,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
       setAnswers([]);
       setCurrentAnswer(null);
     } catch {
-      Alert.alert('Erreur', 'Impossible de démarrer le test');
+      Alert.alert(t('common.error'), t('questionnaire.loadError'));
     }
   };
 
@@ -54,7 +56,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
 
   const handleNext = () => {
     if (currentAnswer === null || (Array.isArray(currentAnswer) && currentAnswer.length === 0)) {
-      Alert.alert('Erreur', 'Veuillez répondre à la question');
+      Alert.alert(t('common.error'), t('questionnaire.answerRequired'));
       return;
     }
 
@@ -81,7 +83,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
     if (executionId) {
       await testService.updateExecution(executionId, finalAnswers);
     }
-    Alert.alert('Test terminé', 'Votre test a été enregistré avec succès', [
+    Alert.alert(t('questionnaire.completeTitle'), t('questionnaire.completeMessage'), [
       {
         text: 'OK',
         onPress: () => {
@@ -103,7 +105,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
             style={styles.textInput}
             value={typeof currentAnswer === 'string' ? currentAnswer : ''}
             onChangeText={handleAnswerChange}
-            placeholder="Votre réponse"
+            placeholder={t('questionnaire.answerPlaceholder')}
             multiline
           />
         );
@@ -112,25 +114,25 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
         return (
           <View style={styles.yesNoContainer}>
             <TouchableOpacity
-              style={[styles.yesNoButton, currentAnswer === 'Oui' && styles.yesNoButtonActive]}
-              onPress={() => handleAnswerChange('Oui')}>
+              style={[styles.yesNoButton, currentAnswer === 'yes' && styles.yesNoButtonActive]}
+              onPress={() => handleAnswerChange('yes')}>
               <Text
                 style={[
                   styles.yesNoButtonText,
-                  currentAnswer === 'Oui' && styles.yesNoButtonTextActive,
+                  currentAnswer === 'yes' && styles.yesNoButtonTextActive,
                 ]}>
-                Oui
+                {t('questionnaire.yes')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.yesNoButton, currentAnswer === 'Non' && styles.yesNoButtonActive]}
-              onPress={() => handleAnswerChange('Non')}>
+              style={[styles.yesNoButton, currentAnswer === 'no' && styles.yesNoButtonActive]}
+              onPress={() => handleAnswerChange('no')}>
               <Text
                 style={[
                   styles.yesNoButtonText,
-                  currentAnswer === 'Non' && styles.yesNoButtonTextActive,
+                  currentAnswer === 'no' && styles.yesNoButtonTextActive,
                 ]}>
-                Non
+                {t('questionnaire.no')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -178,10 +180,10 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => {
-              Alert.alert('Annuler le test', 'Êtes-vous sûr de vouloir annuler ce test ?', [
-                { text: 'Non', style: 'cancel' },
+              Alert.alert(t('questionnaire.cancelTitle'), t('questionnaire.cancelConfirm'), [
+                { text: t('common.no'), style: 'cancel' },
                 {
-                  text: 'Oui',
+                  text: t('common.yes'),
                   style: 'destructive',
                   onPress: () => {
                     setSelectedTest(null);
@@ -193,7 +195,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
                 },
               ]);
             }}>
-            <Text style={styles.backButtonText}>← Annuler</Text>
+            <Text style={styles.backButtonText}>{t('questionnaire.cancelButton')}</Text>
           </TouchableOpacity>
           <Text style={styles.title}>{selectedTest.name}</Text>
         </View>
@@ -203,7 +205,10 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
             <View style={[styles.progressFill, { width: `${progress}%` }]} />
           </View>
           <Text style={styles.progressText}>
-            Question {currentQuestionIndex + 1} / {selectedTest.questions.length}
+            {t('questionnaire.questionProgress', {
+              current: currentQuestionIndex + 1,
+              total: selectedTest.questions.length,
+            })}
           </Text>
         </View>
 
@@ -217,7 +222,9 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
         <View style={styles.footer}>
           <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
             <Text style={styles.nextButtonText}>
-              {currentQuestionIndex < selectedTest.questions.length - 1 ? 'Suivant' : 'Terminer'}
+              {currentQuestionIndex < selectedTest.questions.length - 1
+                ? t('questionnaire.next')
+                : t('questionnaire.finish')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -229,17 +236,15 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backButtonText}>← Retour</Text>
+          <Text style={styles.backButtonText}>{'← ' + t('common.back')}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Lancer un test</Text>
+        <Text style={styles.title}>{t('questionnaire.title')}</Text>
       </View>
 
       {tests.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>Aucun test disponible</Text>
-          <Text style={styles.emptySubtext}>
-            Créez d'abord un test dans la section "Configurer mes tests"
-          </Text>
+          <Text style={styles.emptyText}>{t('questionnaire.empty')}</Text>
+          <Text style={styles.emptySubtext}>{t('questionnaire.emptySubtext')}</Text>
         </View>
       ) : (
         <ScrollView style={styles.content}>
@@ -247,7 +252,7 @@ export const QuestionnaireScreen: React.FC<QuestionnaireScreenProps> = ({ naviga
             <TouchableOpacity key={test.id} style={styles.testCard} onPress={() => startTest(test)}>
               <Text style={styles.testCardName}>{test.name}</Text>
               <Text style={styles.testCardDetails}>
-                {test.questions.length} question{test.questions.length > 1 ? 's' : ''}
+                {t('test.questionCount', { count: test.questions.length })}
               </Text>
             </TouchableOpacity>
           ))}

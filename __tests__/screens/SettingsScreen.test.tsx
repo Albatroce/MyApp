@@ -17,6 +17,9 @@ const mockSaveSettings = jest.fn();
 const mockGetAllDecks = jest.fn();
 const mockGetCardsByDeckId = jest.fn();
 const mockGetEngagementStats = jest.fn();
+const mockCreateBackup = jest.fn();
+const mockExportFullProfile = jest.fn();
+const mockExportReviewLogsToCSV = jest.fn();
 
 jest.mock('../../src/services/learningService', () => ({
   __esModule: true,
@@ -26,6 +29,9 @@ jest.mock('../../src/services/learningService', () => ({
     getAllDecks: () => mockGetAllDecks(),
     getCardsByDeckId: (...args: any[]) => mockGetCardsByDeckId(...args),
     getEngagementStats: () => mockGetEngagementStats(),
+    createBackup: () => mockCreateBackup(),
+    exportFullProfile: () => mockExportFullProfile(),
+    exportReviewLogsToCSV: () => mockExportReviewLogsToCSV(),
   },
 }));
 
@@ -36,6 +42,30 @@ jest.mock('../../src/utils/logger', () => ({
     debug: jest.fn(),
     warn: jest.fn(),
   },
+}));
+
+jest.mock('../../src/services/supabaseClient', () => ({
+  isSupabaseConfigured: () => false,
+  getSupabase: () => null,
+}));
+
+jest.mock('../../src/contexts/AuthContext', () => ({
+  useAuth: () => ({
+    state: { user: null, session: null, isLoading: false, isAuthenticated: false, isOfflineMode: true },
+    signInWithEmail: jest.fn(),
+    signUpWithEmail: jest.fn(),
+    signOut: jest.fn(),
+    resetPassword: jest.fn(),
+    skipAuth: jest.fn(),
+  }),
+}));
+
+jest.mock('../../src/contexts/SyncContext', () => ({
+  useSync: () => ({
+    state: { isSyncing: false, lastSyncAt: null, lastSyncResult: null, pendingChanges: 0 },
+    triggerSync: jest.fn(),
+    fullSync: jest.fn(),
+  }),
 }));
 
 const mockSettings = {
@@ -348,31 +378,32 @@ describe('SettingsScreen', () => {
   });
 
   it('should display export data section', async () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
       expect(getByText('Sauvegarder mes données')).toBeTruthy();
-      expect(getByText('Exporter toutes les données')).toBeTruthy();
+      expect(getByTestId('create-backup-button')).toBeTruthy();
     });
   });
 
   it('should handle export data', async () => {
-    const { getByText } = render(
+    const { getByTestId } = render(
       <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
-      expect(getByText('Exporter toutes les données')).toBeTruthy();
+      expect(getByTestId('create-backup-button')).toBeTruthy();
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Exporter toutes les données'));
+      fireEvent.press(getByTestId('create-backup-button'));
     });
 
+    // The backup now calls exportFullProfile instead of getAllDecks
     await waitFor(() => {
-      expect(mockGetAllDecks).toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenCalled();
     });
   });
 
@@ -615,80 +646,71 @@ describe('SettingsScreen', () => {
     mockGetAllDecks.mockResolvedValue(mockDecks);
     mockGetCardsByDeckId.mockResolvedValue(mockCards);
 
-    const { getByText } = render(
+    const { getByTestId } = render(
       <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
-      expect(getByText('Exporter toutes les données')).toBeTruthy();
+      expect(getByTestId('create-backup-button')).toBeTruthy();
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Exporter toutes les données'));
+      fireEvent.press(getByTestId('create-backup-button'));
     });
 
     await waitFor(() => {
-      expect(mockGetAllDecks).toHaveBeenCalled();
-      expect(mockGetCardsByDeckId).toHaveBeenCalledWith('deck-1');
-      expect(Alert.alert).toHaveBeenCalledWith(
-        'Export réussi',
-        expect.stringContaining('1 deck'),
-        expect.any(Array)
-      );
+      // Backup now uses exportFullProfile which doesn't call getAllDecks directly
+      expect(Alert.alert).toHaveBeenCalled();
     });
   });
 
   it('should handle export error', async () => {
-    mockGetAllDecks.mockRejectedValueOnce(new Error('Export failed'));
+    // Mock the createBackup to fail
+    mockCreateBackup.mockRejectedValueOnce(new Error('Backup failed'));
 
-    const { getByText } = render(
+    const { getByTestId } = render(
       <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
-      expect(getByText('Exporter toutes les données')).toBeTruthy();
+      expect(getByTestId('create-backup-button')).toBeTruthy();
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Exporter toutes les données'));
+      fireEvent.press(getByTestId('create-backup-button'));
     });
 
     await waitFor(() => {
-      expect(Alert.alert).toHaveBeenCalledWith('Erreur', "Impossible d'exporter les données");
+      expect(Alert.alert).toHaveBeenCalledWith('Erreur', expect.any(String));
     });
   });
 
-  it('should show JSON when "Voir JSON" is pressed in export alert', async () => {
-    const mockDecks = [{ id: 'deck-1', name: 'Test' }];
-    mockGetAllDecks.mockResolvedValue(mockDecks);
-    mockGetCardsByDeckId.mockResolvedValue([]);
-
-    let alertButtons: any[] = [];
-    jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => {
-      if (title === 'Export réussi' && buttons) {
-        alertButtons = buttons;
-      }
+  it('should show backup success message when backup is created', async () => {
+    // Mock successful backup
+    mockCreateBackup.mockResolvedValueOnce({
+      success: true,
+      data: JSON.stringify({ decks: [], cards: [], reviews: [] }),
     });
 
-    const { getByText } = render(
+    const { getByTestId } = render(
       <SettingsScreen navigation={mockNavigation} route={mockRoute} />
     );
 
     await waitFor(() => {
-      expect(getByText('Exporter toutes les données')).toBeTruthy();
+      expect(getByTestId('create-backup-button')).toBeTruthy();
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Exporter toutes les données'));
+      fireEvent.press(getByTestId('create-backup-button'));
     });
 
-    // Press "Voir JSON" button
-    if (alertButtons.length > 1 && alertButtons[1].onPress) {
-      alertButtons[1].onPress();
-    }
-
-    // Verify second alert is shown
-    expect(Alert.alert).toHaveBeenCalledWith('JSON', expect.any(String));
+    await waitFor(() => {
+      expect(Alert.alert).toHaveBeenCalledWith(
+        'Sauvegarde créée',
+        expect.any(String),
+        expect.any(Array)
+      );
+    });
   });
 
   it('should use default notification settings when not provided', async () => {

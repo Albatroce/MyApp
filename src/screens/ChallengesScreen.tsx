@@ -1,19 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  SafeAreaView,
-  ScrollView,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import learningService from '../services/learningService';
 import { Challenge } from '../types/Learning';
 import { uiLogger } from '../utils/logger';
 import { ChallengesScreenProps } from '../navigation/types';
+import { useTranslation } from 'react-i18next';
 
 export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,7 +26,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
       }
     } catch (_error) {
       uiLogger.error('Error loading challenges:', _error);
-      Alert.alert('Erreur', 'Impossible de charger les défis');
+      Alert.alert(t('common.error'), t('challenges.loadError'));
     } finally {
       setLoading(false);
     }
@@ -59,6 +54,8 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       },
       {
         type: 'cards' as const,
@@ -67,6 +64,8 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       },
       {
         type: 'streak' as const,
@@ -75,6 +74,8 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
         active: false,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       },
     ];
 
@@ -94,7 +95,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
       });
       loadChallenges();
     } catch {
-      Alert.alert('Erreur', "Impossible d'activer le défi");
+      Alert.alert(t('common.error'), t('challenges.activateError'));
     }
   };
 
@@ -102,7 +103,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.title}>Chargement...</Text>
+          <Text style={styles.title}>{t('common.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -116,11 +117,11 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          <Text style={styles.title}>Défis</Text>
+          <Text style={styles.title}>{t('challenges.title')}</Text>
 
           {activeChallenges.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Défis actifs</Text>
+              <Text style={styles.sectionTitle}>{t('challenges.active')}</Text>
               {activeChallenges.map(challenge => (
                 <View key={challenge.id} style={styles.challengeCard}>
                   <Text style={styles.challengeDescription}>{challenge.description}</Text>
@@ -135,7 +136,10 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
                     />
                   </View>
                   <Text style={styles.progressText}>
-                    {challenge.progress} / {challenge.target}
+                    {t('challenges.progress', {
+                      progress: challenge.progress,
+                      target: challenge.target,
+                    })}
                   </Text>
                 </View>
               ))}
@@ -144,14 +148,14 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
 
           {availableChallenges.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Défis disponibles</Text>
+              <Text style={styles.sectionTitle}>{t('challenges.available')}</Text>
               {availableChallenges.map(challenge => (
                 <TouchableOpacity
                   key={challenge.id}
                   style={styles.challengeCard}
                   onPress={() => activateChallenge(challenge.id)}>
                   <Text style={styles.challengeDescription}>{challenge.description}</Text>
-                  <Text style={styles.activateText}>Activer ce défi</Text>
+                  <Text style={styles.activateText}>{t('challenges.activate')}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -159,14 +163,16 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
 
           {completedChallenges.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Défis complétés</Text>
+              <Text style={styles.sectionTitle}>{t('challenges.completed')}</Text>
               {completedChallenges.map(challenge => (
                 <View key={challenge.id} style={[styles.challengeCard, styles.completedCard]}>
                   <Text style={styles.challengeDescription}>{challenge.description}</Text>
-                  <Text style={styles.completedText}>✅ Complété !</Text>
+                  <Text style={styles.completedText}>{'✅ ' + t('challenges.completedLabel')}</Text>
                   {challenge.completedAt && (
                     <Text style={styles.completedDate}>
-                      Le {new Date(challenge.completedAt).toLocaleDateString('fr-FR')}
+                      {t('challenges.completedDate', {
+                        date: new Date(challenge.completedAt).toLocaleDateString('fr-FR'),
+                      })}
                     </Text>
                   )}
                 </View>
@@ -175,7 +181,7 @@ export const ChallengesScreen: React.FC<ChallengesScreenProps> = ({ navigation }
           )}
 
           <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-            <Text style={styles.backText}>Retour</Text>
+            <Text style={styles.backText}>{t('common.back')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

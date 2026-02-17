@@ -69,6 +69,10 @@ describe('Challenge Management', () => {
         completed: false,
         completedAt: null,
         createdAt: '2026-01-20T10:00:00.000Z',
+        version: 1,
+        isSynced: false,
+        lastSyncedAt: undefined,
+        deletedAt: undefined,
       });
       expect(challenges[1]).toEqual({
         id: 'challenge-2',
@@ -80,6 +84,10 @@ describe('Challenge Management', () => {
         completed: false,
         completedAt: null,
         createdAt: '2026-01-20T11:00:00.000Z',
+        version: 1,
+        isSynced: false,
+        lastSyncedAt: undefined,
+        deletedAt: undefined,
       });
     });
 
@@ -121,6 +129,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const result = await learningService.createChallenge(challengeData);
@@ -160,6 +170,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const result = await learningService.createChallenge(challengeData);
@@ -183,6 +195,8 @@ describe('Challenge Management', () => {
         active: false,
         progress: 5,
         completed: true,
+        version: 1,
+        isSynced: false,
       };
 
       await learningService.createChallenge(challengeData);
@@ -203,6 +217,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const challenge1 = await learningService.createChallenge(challengeData);
@@ -222,6 +238,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const cardsChallenge = {
@@ -231,6 +249,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const timeChallenge = {
@@ -240,6 +260,8 @@ describe('Challenge Management', () => {
         active: true,
         progress: 0,
         completed: false,
+        version: 1,
+        isSynced: false,
       };
 
       const result1 = await learningService.createChallenge(streakChallenge);
@@ -265,6 +287,8 @@ describe('Challenge Management', () => {
           active: true,
           progress: 0,
           completed: false,
+          version: 1,
+          isSynced: false,
         },
         {
           type: 'cards' as const,
@@ -273,6 +297,8 @@ describe('Challenge Management', () => {
           active: true,
           progress: 0,
           completed: false,
+          version: 1,
+          isSynced: false,
         },
         {
           type: 'streak' as const,
@@ -281,6 +307,8 @@ describe('Challenge Management', () => {
           active: false,
           progress: 0,
           completed: false,
+          version: 1,
+          isSynced: false,
         },
       ];
 

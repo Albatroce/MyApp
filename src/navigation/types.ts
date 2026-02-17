@@ -9,6 +9,11 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
  * Root stack parameter list defining all screens and their parameters.
  */
 export type RootStackParamList = {
+  // Auth screens
+  Login: undefined;
+  SignUp: undefined;
+  ForgotPassword: undefined;
+  // App screens
   Home: undefined;
   CreateDeck: undefined;
   DeckDetail: { deckId: string };
@@ -24,6 +29,7 @@ export type RootStackParamList = {
       easy: number;
       totalCards: number;
       timeSpent?: number;
+      failedCardIds?: string[];
     };
   };
   Settings: undefined;
@@ -33,6 +39,8 @@ export type RootStackParamList = {
   CreateTest: { deckId?: string } | undefined;
   TestList: undefined;
   Questionnaire: { testId: string };
+  Leeches: undefined;
+  CardSearch: { deckId?: string } | undefined;
 };
 
 // Screen-specific prop types
@@ -54,3 +62,11 @@ export type ChallengesScreenProps = NativeStackScreenProps<RootStackParamList, '
 export type CreateTestScreenProps = NativeStackScreenProps<RootStackParamList, 'CreateTest'>;
 export type TestListScreenProps = NativeStackScreenProps<RootStackParamList, 'TestList'>;
 export type QuestionnaireScreenProps = NativeStackScreenProps<RootStackParamList, 'Questionnaire'>;
+export type LeechesScreenProps = NativeStackScreenProps<RootStackParamList, 'Leeches'>;
+export type CardSearchScreenProps = NativeStackScreenProps<RootStackParamList, 'CardSearch'>;
+export type LoginScreenProps = NativeStackScreenProps<RootStackParamList, 'Login'>;
+export type SignUpScreenProps = NativeStackScreenProps<RootStackParamList, 'SignUp'>;
+export type ForgotPasswordScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'ForgotPassword'
+>;
